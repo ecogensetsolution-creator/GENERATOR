@@ -3,7 +3,7 @@ import { ArrowLeft, LockKeyhole, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import './Admin.css';
 
-const api = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const api = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const formatter = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });

@@ -12,7 +12,10 @@ const port = process.env.PORT || 4000;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.resolve(here, '../data');
 const uploadDir = path.resolve(here, '../uploads');
-await Promise.all([mkdir(dataDir, { recursive: true }), mkdir(uploadDir, { recursive: true })]);
+const onVercel = process.env.VERCEL === '1';
+if (!onVercel) {
+  await Promise.all([mkdir(dataDir, { recursive: true }), mkdir(uploadDir, { recursive: true })]);
+}
 const inquiriesPath = path.join(dataDir, 'inquiries.jsonl');
 const mongoUri = process.env.MONGODB_URI;
 let submissions;
@@ -25,7 +28,7 @@ if (mongoUri) {
     console.log('MongoDB connection verified.');
   } catch (error) {
     console.error(`MongoDB connection failed (${error.name}). Check MONGODB_URI and Atlas access.`);
-    process.exit(1);
+    if (!onVercel) process.exit(1);
   }
 }
 
@@ -34,6 +37,7 @@ async function saveSubmission(submission) {
     await submissions.insertOne({ ...submission });
     return;
   }
+  if (onVercel) throw new Error('MongoDB is unavailable.');
   await appendFile(inquiriesPath, `${JSON.stringify(submission)}\n`, 'utf8');
 }
 
@@ -52,12 +56,17 @@ const upload = multer({
   },
 });
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'Exergy3 API' }));
+app.get('/api/health', (_req, res) => {
+  if (onVercel && !submissions) {
+    return res.status(503).json({ status: 'unavailable', database: 'disconnected' });
+  }
+  res.json({ status: 'ok', service: 'Exergy3 API', database: submissions ? 'connected' : 'local' });
+});
 function requireAdmin(req, res, next) {
   res.set('Cache-Control', 'no-store');
   const localAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
   const password = process.env.GENSET_ADMIN_PASSWORD;
-  if (!password || !localAddresses.includes(req.socket.remoteAddress)) return res.sendStatus(404);
+  if (onVercel || !password || !localAddresses.includes(req.socket.remoteAddress)) return res.sendStatus(404);
 
   const digest = (value) => crypto.createHash('sha256').update(value).digest();
   if (!crypto.timingSafeEqual(digest(req.get('authorization') ?? ''), digest(`Bearer ${password}`))) {
@@ -144,7 +153,10 @@ app.post('/api/contact', async (req, res, next) => {
   res.status(201).json({ message: 'Thanks — your enquiry has been received.' });
 });
 
-app.post('/api/careers', upload.single('cv'), async (req, res, next) => {
+app.post('/api/careers', (req, res, next) => {
+  if (onVercel) return res.status(503).json({ error: 'The careers form requires a server with upload storage.' });
+  next();
+}, upload.single('cv'), async (req, res, next) => {
   const { firstName, lastName, email, department, message } = req.body ?? {};
   if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '')) return res.status(400).json({ error: 'Please add your name and a valid email address.' });
   const application = { id: crypto.randomUUID(), type: 'career', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), department: department || '', message: message || '', cv: req.file?.filename || null, receivedAt: new Date().toISOString() };
@@ -164,4 +176,6 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
-app.listen(port, () => console.log(`Exergy3 API listening on http://localhost:${port}`));
+if (!onVercel) app.listen(port, () => console.log(`Exergy3 API listening on http://localhost:${port}`));
+
+export default app;

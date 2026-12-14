@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const pageApi = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+export const pageApi = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 
 export const pages = {
   home: { label: 'Home Page', url: '/', heading: 'Reliable Power with', subtitle: 'Eco Genset Solution', body: 'Eco Genset Solution offers diesel generator rentals from 10 to 500 kVA for projects and events.' },

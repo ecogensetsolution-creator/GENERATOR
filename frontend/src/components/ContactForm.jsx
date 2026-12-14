@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const defaultOptions = ['Industrial heat solution', 'Partnership', 'Investment', 'Media', 'General enquiry'];
 
 export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, enquiryType, onEnquiryTypeChange, requireEnquiryType = false }) {
