@@ -3,7 +3,7 @@ import { pages } from '../pageContent.js';
 
 const fields = [['heading', 'Heading', 100], ['subtitle', 'Subtitle', 120], ['body', 'Page text', 5000]];
 
-export default function AdminPages({ api, authorization }) {
+export default function AdminPages({ api, sessionError }) {
   const [name, setName] = useState('home');
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState('');
@@ -39,7 +39,8 @@ export default function AdminPages({ api, authorization }) {
     try {
       const response = await fetch(`${api}/api/admin/pages/${name}`, {
         method: 'PUT',
-        headers: { Authorization: authorization, 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),
       });
       if (!response.ok) {
@@ -74,7 +75,7 @@ export default function AdminPages({ api, authorization }) {
         <input id="edit-business-email" type="email" maxLength={254} value={draft.businessEmail ?? ''}
           disabled={saving} onChange={(event) => setDraft({ ...draft, businessEmail: event.target.value })} />
       </div>}
-      {error && <p className="admin-error" role="alert">{error}</p>}
+      {(error || sessionError) && <p className="admin-error" role="alert">{error || sessionError}</p>}
       {status && <p role="status">{status}</p>}
       <button className="admin-primary" disabled={!draft || saving}>{saving ? 'Publishing…' : 'Publish changes'}</button>
     </form>

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, RefreshCw, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import './Admin.css';
 
@@ -17,9 +17,31 @@ export default function Admin() {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('pages');
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState('');
-  const credentials = new TextEncoder().encode(email.trim().toLowerCase() + ':' + password);
-  const authorization = 'Basic ' + btoa(String.fromCharCode(...credentials));
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function restoreSession() {
+      try {
+        const response = await fetch(`${api}/api/admin/inquiries`, {
+          credentials: 'include',
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        });
+        if (response.ok) {
+          const result = await response.json();
+          if (!controller.signal.aborted) setInquiries(result.inquiries);
+        }
+      } catch {
+        // The sign-in form remains available if the session cannot be restored.
+      } finally {
+        if (!controller.signal.aborted) setCheckingSession(false);
+      }
+    }
+    restoreSession();
+    return () => controller.abort();
+  }, []);
 
   async function loadInquiries(event) {
     event?.preventDefault();
@@ -27,18 +49,25 @@ export default function Admin() {
     setLoading(true);
     setError('');
     try {
+      const headers = {};
+      if (inquiries === null) {
+        const credentials = new TextEncoder().encode(email.trim().toLowerCase() + ':' + password);
+        headers.Authorization = 'Basic ' + btoa(String.fromCharCode(...credentials));
+      }
       const response = await fetch(`${api}/api/admin/inquiries`, {
-        headers: { Authorization: authorization },
+        headers,
+        credentials: 'include',
         cache: 'no-store',
         signal: AbortSignal.timeout(15000),
       });
       if (response.status === 401) {
         setInquiries(null);
-        throw new Error('Incorrect admin email or password.');
+        throw new Error(inquiries === null ? 'Incorrect admin email or password.' : 'Your session expired. Sign in again.');
       }
       if (!response.ok) throw new Error('The admin API is unavailable.');
       const result = await response.json();
       setInquiries(result.inquiries);
+      setPassword('');
     } catch (failure) {
       if (failure.name === 'TimeoutError') {
         setError('Sign-in timed out. Please try again.');
@@ -50,29 +79,44 @@ export default function Admin() {
     }
   }
 
-  function logout() {
-    setEmail('');
-    setPassword('');
-    setInquiries(null);
-    setQuery('');
-    setTab('pages');
+  async function logout() {
+    setLoading(true);
     setError('');
+    try {
+      const response = await fetch(`${api}/api/admin/logout`, {
+        method: 'POST',
+        credentials: 'include',
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok && response.status !== 401) throw new Error();
+      setEmail('');
+      setPassword('');
+      setInquiries(null);
+      setQuery('');
+      setTab('pages');
+    } catch {
+      setError('Could not log out. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   const search = query.trim().toLowerCase();
   const matches = inquiries?.filter(({ firstName, lastName, email, enquiryType, message }) =>
     `${firstName} ${lastName} ${email} ${enquiryType} ${message}`.toLowerCase().includes(search));
 
-  return <main className="admin-page">
-    <header className="admin-bar">
-      <a href={onAdminDomain ? 'https://ecogensetsolution.com/' : '/'} className="admin-home"><ArrowLeft size={17} /> Eco Genset Solution</a>
-      {inquiries && <nav className="admin-actions" aria-label="Admin sections">
-        <button className="admin-secondary" type="button" aria-pressed={tab === 'pages'} onClick={() => setTab('pages')}>Pages</button>
-        <button className="admin-secondary" type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}>Enquiries</button>
-        <button className="admin-secondary" type="button" onClick={logout} disabled={loading}>Log out</button>
-      </nav>}
-    </header>
-    {inquiries === null ? <section className="admin-login">
+  const home = <a href={onAdminDomain ? 'https://ecogensetsolution.com/' : '/'} className="admin-home"><ArrowLeft size={17} aria-hidden="true" /> Eco Genset Solution</a>;
+
+  return <main className={inquiries === null ? 'admin-page' : 'admin-page admin-dashboard'}>
+    {inquiries === null ? <header className="admin-bar">{home}</header> : <aside className="admin-sidebar">
+      {home}
+      <nav className="admin-actions" aria-label="Admin sections">
+        <button type="button" aria-pressed={tab === 'pages'} onClick={() => setTab('pages')}><FileText size={18} aria-hidden="true" /> Pages</button>
+        <button type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}><Inbox size={18} aria-hidden="true" /> Enquiries</button>
+      </nav>
+      <button className="admin-logout" type="button" onClick={logout} disabled={loading}><LogOut size={18} aria-hidden="true" /> Log out</button>
+    </aside>}
+    {checkingSession ? <section className="admin-login" role="status">Checking sign-in…</section> : inquiries === null ? <section className="admin-login">
       <LockKeyhole size={29} />
       <h1>Admin sign in</h1>
       <form onSubmit={loadInquiries}>
@@ -88,7 +132,7 @@ export default function Admin() {
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
-    </section> : tab === 'pages' ? <AdminPages api={api} authorization={authorization} /> : <section className="admin-inquiries">
+    </section> : tab === 'pages' ? <AdminPages api={api} sessionError={error} /> : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

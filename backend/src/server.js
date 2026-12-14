@@ -43,7 +43,8 @@ async function saveSubmission(submission) {
   await appendFile(inquiriesPath, `${JSON.stringify(submission)}\n`, 'utf8');
 }
 
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
+const frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
+app.use(cors({ origin: frontendOrigin, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
@@ -64,6 +65,12 @@ app.get('/api/health', (_req, res) => {
   }
   res.json({ status: 'ok', service: 'Exergy3 API', database: submissions ? 'connected' : 'local' });
 });
+const adminCookie = 'genset_admin_session';
+const adminSessionLifetime = 8 * 60 * 60 * 1000;
+const adminCookieOptions = { httpOnly: true, secure: onVercel, sameSite: 'strict', path: '/api/admin' };
+const digest = (value) => crypto.createHash('sha256').update(value).digest();
+const secureEqual = (left, right) => crypto.timingSafeEqual(digest(left), digest(right));
+
 function requireAdmin(req, res, next) {
   res.set('Cache-Control', 'no-store');
   const localAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
@@ -75,16 +82,37 @@ function requireAdmin(req, res, next) {
     ? req.hostname === 'admin.ecogensetsolution.com' && email
     : localAddresses.includes(req.socket.remoteAddress);
   if (!hasAdminAccess || !password) return res.sendStatus(404);
+  const origin = req.get('origin');
+  if (origin && origin !== (onVercel ? 'https://admin.ecogensetsolution.com' : frontendOrigin)) {
+    return res.sendStatus(403);
+  }
 
   const expected = email
     ? 'Basic ' + Buffer.from(email + ':' + password, 'utf8').toString('base64')
     : 'Bearer ' + password;
-  const digest = (value) => crypto.createHash('sha256').update(value).digest();
-  if (!crypto.timingSafeEqual(digest(req.get('authorization') ?? ''), digest(expected))) {
-    return res.status(401).json({ error: 'Incorrect admin email or password.' });
+  const sign = (expiresAt) => crypto.createHmac('sha256', password)
+    .update(`genset-admin:${email ?? ''}:${expiresAt}`).digest('hex');
+  const authorization = req.get('authorization');
+  if (authorization) {
+    if (!secureEqual(authorization, expected)) {
+      return res.status(401).json({ error: 'Incorrect admin email or password.' });
+    }
+    const expiresAt = Date.now() + adminSessionLifetime;
+    res.cookie(adminCookie, `${expiresAt}.${sign(expiresAt)}`, {
+      ...adminCookieOptions, maxAge: adminSessionLifetime,
+    });
+    return next();
   }
-  next();
+  const session = req.get('cookie')?.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(`${adminCookie}=`))?.slice(adminCookie.length + 1);
+  const match = /^(\d{13})\.([a-f0-9]{64})$/.exec(session ?? '');
+  if (match && Number(match[1]) > Date.now() && secureEqual(match[2], sign(match[1]))) return next();
+  return res.status(401).json({ error: 'Sign in to continue.' });
 }
+
+app.post('/api/admin/logout', requireAdmin, (_req, res) => {
+  res.clearCookie(adminCookie, adminCookieOptions).sendStatus(204);
+});
 
 const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services']);
 const contentPath = (name) => path.join(dataDir, `page-${name}.json`);
