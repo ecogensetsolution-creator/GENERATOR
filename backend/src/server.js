@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import { MongoClient } from 'mongodb';
 import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,29 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.resolve(here, '../data');
 const uploadDir = path.resolve(here, '../uploads');
 await Promise.all([mkdir(dataDir, { recursive: true }), mkdir(uploadDir, { recursive: true })]);
+const inquiriesPath = path.join(dataDir, 'inquiries.jsonl');
+const mongoUri = process.env.MONGODB_URI;
+let submissions;
+if (mongoUri) {
+  try {
+    const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
+    const database = client.db(process.env.MONGODB_DB || 'generator');
+    await database.command({ ping: 1 });
+    submissions = database.collection('submissions');
+    console.log('MongoDB connection verified.');
+  } catch (error) {
+    console.error(`MongoDB connection failed (${error.name}). Check MONGODB_URI and Atlas access.`);
+    process.exit(1);
+  }
+}
+
+async function saveSubmission(submission) {
+  if (submissions) {
+    await submissions.insertOne({ ...submission });
+    return;
+  }
+  await appendFile(inquiriesPath, `${JSON.stringify(submission)}\n`, 'utf8');
+}
 
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '1mb' }));
@@ -89,33 +113,47 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
 
 app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
   try {
-    const contents = await readFile(path.join(dataDir, 'inquiries.jsonl'), 'utf8').catch((error) => {
+    const contents = await readFile(inquiriesPath, 'utf8').catch((error) => {
       if (error.code === 'ENOENT') return '';
       throw error;
     });
     const inquiries = contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line))
       .filter(({ type }) => type === 'contact').reverse();
+    if (submissions) {
+      const atlasInquiries = await submissions.find({ type: 'contact' }, { projection: { _id: 0 } }).toArray();
+      inquiries.push(...atlasInquiries);
+      inquiries.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+    }
     res.json({ inquiries });
   } catch (error) {
     next(error);
   }
 });
-app.post('/api/contact', async (req, res) => {
+app.post('/api/contact', async (req, res, next) => {
   const { firstName, lastName, email, enquiryType, message, consent, company } = req.body ?? {};
   if (company) return res.status(400).json({ error: 'Invalid submission.' });
   if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '') || !message?.trim() || !consent) {
     return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
   }
   const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: enquiryType || 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
-  await appendFile(path.join(dataDir, 'inquiries.jsonl'), `${JSON.stringify(inquiry)}\n`, 'utf8');
+  try {
+    await saveSubmission(inquiry);
+  } catch (error) {
+    return next(error);
+  }
   res.status(201).json({ message: 'Thanks — your enquiry has been received.' });
 });
 
-app.post('/api/careers', upload.single('cv'), async (req, res) => {
+app.post('/api/careers', upload.single('cv'), async (req, res, next) => {
   const { firstName, lastName, email, department, message } = req.body ?? {};
   if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '')) return res.status(400).json({ error: 'Please add your name and a valid email address.' });
   const application = { id: crypto.randomUUID(), type: 'career', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), department: department || '', message: message || '', cv: req.file?.filename || null, receivedAt: new Date().toISOString() };
-  await appendFile(path.join(dataDir, 'inquiries.jsonl'), `${JSON.stringify(application)}\n`, 'utf8');
+  try {
+    await saveSubmission(application);
+  } catch (error) {
+    if (req.file) await rm(req.file.path, { force: true }).catch(() => {});
+    return next(error);
+  }
   res.status(201).json({ message: 'Thanks — your application has been received.' });
 });
 
