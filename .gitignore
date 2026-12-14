@@ -1,0 +1,10 @@
+node_modules/
+dist/
+backend/data/*.jsonl
+backend/data/page-*.json
+backend/data/page-*.tmp
+backend/uploads/*
+!backend/uploads/.gitkeep
+frontend/.env
+frontend/.env.local
+backend/.env.admin

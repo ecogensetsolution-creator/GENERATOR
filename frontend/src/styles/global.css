@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    font-family: 'DM Sans', sans-serif;
+    color: #12251e;
+    background: #f5f6f1;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    --green: #0a3026;
+    --deep: #08261f;
+    --lime: #c5ef62;
+    --mint: #e9f1e6;
+    --ink: #12251e;
+    --muted: #66746d;
+    --paper: #f5f6f1;
+    --line: #dfe5dc
+}
+
+:root {
+    --genset-green: #116b38;
+    --genset-lime: #a4c539;
+}
+
+* {
+    box-sizing: border-box
+}
+
+html {
+    scroll-behavior: smooth
+}
+
+body {
+    margin: 0;
+    min-width: 320px
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+button {
+    cursor: pointer
+}
+
+img {
+    display: block;
+    max-width: 100%
+}
+
+::selection {
+    background: var(--lime);
+    color: var(--deep)
+}
+
+.motion-target {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .75s cubic-bezier(.2, .7, .2, 1), transform .75s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: var(--motion-delay, 0ms)
+}
+
+.motion-target.motion-visible {
+    opacity: 1;
+    transform: translateY(0)
+}
+
+.home-hero .hero-copy {
+    animation: hero-copy-in .9s cubic-bezier(.2, .7, .2, 1) both
+}
+
+.home-hero .hero-note {
+    animation: hero-copy-in .9s .35s both
+}
+
+.page-hero-content,
+.industries-hero-copy,
+.projects-hero-copy,
+.about-hero-copy,
+.news-hero-copy,
+.contact-hero-inner,
+.careers-hero-copy,
+.project-detail-content {
+    animation: hero-copy-in .85s cubic-bezier(.2, .7, .2, 1) both
+}
+
+.hero-bg {
+    animation: hero-pan 24s ease-in-out infinite alternate
+}
+
+@keyframes hero-copy-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes hero-pan {
+    from {
+        transform: scale(1.015)
+    }
+
+    to {
+        transform: scale(1.075) translateX(-1%)
+    }
+}
+
+.benefit-card,
+.industry-card,
+.home-news-card,
+.sector-tile {
+    transition: transform .28s ease, box-shadow .28s ease
+}
+
+.benefit-card:hover,
+.industry-card:hover,
+.home-news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 35px rgba(12, 48, 38, .1)
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important
+    }
+
+    .motion-target {
+        opacity: 1;
+        transform: none
+    }
+}

@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion: no-preference) {
+    :is(button, [role="button"], .button, .nav-link, .header-menu-link,
+        .hero-down, .process-find, .why-see-solutions, .case-learn-link, .case-view-link,
+        .text-link, .genset-footer-quote, .admin-secondary, .genset-directions,
+        .product-card a, .product-photos summary, .genset-footer nav a) {
+        transition: translate 180ms ease, scale 180ms ease, transform 180ms ease, filter 180ms ease,
+            background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    @media (hover: hover) {
+        :is(button, [role="button"], .button, .nav-link, .header-menu-link,
+            .hero-down, .process-find, .why-see-solutions, .case-learn-link, .case-view-link,
+            .text-link, .genset-footer-quote, .admin-secondary, .genset-directions,
+            .product-card a, .product-photos summary, .genset-footer nav a):not(:disabled, [aria-disabled="true"]):hover {
+            translate: 0 -2px;
+            filter: brightness(1.06);
+        }
+    }
+
+    :is(button, [role="button"], .button, .nav-link, .header-menu-link,
+        .hero-down, .process-find, .why-see-solutions, .case-learn-link, .case-view-link,
+        .text-link, .genset-footer-quote, .admin-secondary, .genset-directions,
+        .product-card a, .product-photos summary, .genset-footer nav a):not(:disabled, [aria-disabled="true"]):active {
+        translate: 0 1px;
+        scale: .97;
+        filter: brightness(.95);
+        transition-duration: 90ms;
+    }
+}

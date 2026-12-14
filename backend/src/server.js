@@ -1,0 +1,129 @@
+import express from 'express';
+import cors from 'cors';
+import multer from 'multer';
+import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+
+const app = express();
+const port = process.env.PORT || 4000;
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dataDir = path.resolve(here, '../data');
+const uploadDir = path.resolve(here, '../uploads');
+await Promise.all([mkdir(dataDir, { recursive: true }), mkdir(uploadDir, { recursive: true })]);
+
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
+app.use(express.json({ limit: '1mb' }));
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadDir),
+  filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(file.mimetype);
+    cb(allowed ? null : new Error('CV must be a PDF or Word document.'), allowed);
+  },
+});
+
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'Exergy3 API' }));
+function requireAdmin(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  const localAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+  const password = process.env.GENSET_ADMIN_PASSWORD;
+  if (!password || !localAddresses.includes(req.socket.remoteAddress)) return res.sendStatus(404);
+
+  const digest = (value) => crypto.createHash('sha256').update(value).digest();
+  if (!crypto.timingSafeEqual(digest(req.get('authorization') ?? ''), digest(`Bearer ${password}`))) {
+    return res.status(401).json({ error: 'Incorrect admin password.' });
+  }
+  next();
+}
+
+const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services']);
+const contentPath = (name) => path.join(dataDir, `page-${name}.json`);
+
+app.get('/api/pages/:name', async (req, res, next) => {
+  const { name } = req.params;
+  if (!pageNames.has(name)) return res.sendStatus(404);
+  res.set('Cache-Control', 'no-store');
+  try {
+    const content = await readFile(contentPath(name), 'utf8');
+    res.json(JSON.parse(content));
+  } catch (error) {
+    if (error.code === 'ENOENT') return res.json(null);
+    next(error);
+  }
+});
+
+app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
+  const { name } = req.params;
+  if (!pageNames.has(name)) return res.sendStatus(404);
+  const { heading, subtitle, body } = req.body ?? {};
+  const fields = [[heading, 100], [subtitle, 120], [body, 5000]];
+  if (fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.length > max)) {
+    return res.status(400).json({ error: 'Complete all fields within their character limits.' });
+  }
+  const content = { heading: heading.trim(), subtitle: subtitle.trim(), body: body.trim() };
+  if (name === 'contact') {
+    const { businessEmail = '' } = req.body;
+    if (typeof businessEmail !== 'string' || businessEmail.length > 254
+      || (businessEmail.trim() && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(businessEmail.trim()))) {
+      return res.status(400).json({ error: 'Enter a valid business email address.' });
+    }
+    content.businessEmail = businessEmail.trim();
+  }
+  const destination = contentPath(name);
+  const temporary = `${destination}.${crypto.randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, JSON.stringify(content), { flag: 'wx' });
+    await rename(temporary, destination);
+    res.json(content);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => {});
+    next(error);
+  }
+});
+
+app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
+  try {
+    const contents = await readFile(path.join(dataDir, 'inquiries.jsonl'), 'utf8').catch((error) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    });
+    const inquiries = contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line))
+      .filter(({ type }) => type === 'contact').reverse();
+    res.json({ inquiries });
+  } catch (error) {
+    next(error);
+  }
+});
+app.post('/api/contact', async (req, res) => {
+  const { firstName, lastName, email, enquiryType, message, consent, company } = req.body ?? {};
+  if (company) return res.status(400).json({ error: 'Invalid submission.' });
+  if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '') || !message?.trim() || !consent) {
+    return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
+  }
+  const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: enquiryType || 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
+  await appendFile(path.join(dataDir, 'inquiries.jsonl'), `${JSON.stringify(inquiry)}\n`, 'utf8');
+  res.status(201).json({ message: 'Thanks — your enquiry has been received.' });
+});
+
+app.post('/api/careers', upload.single('cv'), async (req, res) => {
+  const { firstName, lastName, email, department, message } = req.body ?? {};
+  if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '')) return res.status(400).json({ error: 'Please add your name and a valid email address.' });
+  const application = { id: crypto.randomUUID(), type: 'career', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), department: department || '', message: message || '', cv: req.file?.filename || null, receivedAt: new Date().toISOString() };
+  await appendFile(path.join(dataDir, 'inquiries.jsonl'), `${JSON.stringify(application)}\n`, 'utf8');
+  res.status(201).json({ message: 'Thanks — your application has been received.' });
+});
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'CV must be 10 MB or smaller.' : err.message });
+  if (err.message === 'CV must be a PDF or Word document.') return res.status(400).json({ error: err.message });
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
+
+app.listen(port, () => console.log(`Exergy3 API listening on http://localhost:${port}`));

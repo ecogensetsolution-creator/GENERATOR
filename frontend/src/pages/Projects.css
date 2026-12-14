@@ -1,0 +1,327 @@
+.projects-hero,
+.project-detail-hero {
+    min-height: 430px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: white;
+    background: #0b2d24;
+    overflow: hidden
+}
+
+.projects-hero-bg,
+.project-detail-bg {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.unsplash.com/photo-1569529465841-dfecdab7503b?auto=format&fit=crop&w=2100&q=85') center 48%/cover
+}
+
+.projects-hero:after,
+.project-detail-hero:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 28, 21, .9), rgba(4, 28, 21, .48) 55%, rgba(4, 28, 21, .04))
+}
+
+.projects-hero-copy,
+.project-detail-content {
+    position: relative;
+    z-index: 1;
+    width: min(1176px, 100%);
+    padding: 75px 32px;
+    margin: auto
+}
+
+.projects-hero-copy h1,
+.project-detail-content h1 {
+    font: 600 clamp(52px, 7vw, 79px)/1.03 Manrope;
+    letter-spacing: -4px;
+    margin: 18px 0
+}
+
+.projects-hero-copy h1 em,
+.project-detail-content h1 em {
+    font-style: normal;
+    color: var(--lime)
+}
+
+.projects-hero-copy p,
+.project-detail-content p {
+    color: #d5ded7;
+    max-width: 480px;
+    line-height: 1.7
+}
+
+.projects-list {
+    padding-top: 85px;
+    padding-bottom: 105px
+}
+
+.projects-list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px
+}
+
+.projects-list-head h2 {
+    font: 600 41px/1.1 Manrope;
+    letter-spacing: -2px;
+    margin: 13px 0 0
+}
+
+.projects-list-head>span {
+    font: 600 12px Manrope;
+    color: #779448
+}
+
+.project-card {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    background: #eaf0e6;
+    min-height: 350px
+}
+
+.project-card-img {
+    background: url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1300&q=85') center/cover
+}
+
+.project-card-copy {
+    padding: 45px 40px;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center
+}
+
+.project-card-copy>span:first-child {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    color: #718558;
+    font-weight: 700
+}
+
+.project-card-copy h3 {
+    font: 600 31px Manrope;
+    letter-spacing: -1px;
+    margin: 19px 0 9px
+}
+
+.project-card-copy p {
+    color: #66736a;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 350px
+}
+
+.project-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+    color: #416a29
+}
+
+.back-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #d8e2db;
+    margin-bottom: 52px
+}
+
+.project-detail-hero {
+    min-height: 520px
+}
+
+.project-detail-bg {
+    background-image: url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=2100&q=85')
+}
+
+.project-detail-content h1 {
+    margin-top: 14px
+}
+
+.project-story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    padding-top: 100px;
+    padding-bottom: 100px
+}
+
+.project-story h2,
+.project-outcomes h2 {
+    font: 600 clamp(37px, 4vw, 50px)/1.12 Manrope;
+    letter-spacing: -2px;
+    margin: 17px 0
+}
+
+.project-story p {
+    color: #66746b;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0 0 18px
+}
+
+.project-detail-image {
+    height: 460px;
+    position: relative;
+    background: #25372e
+}
+
+.project-detail-image>div {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.unsplash.com/photo-1569529465841-dfecdab7503b?auto=format&fit=crop&w=2000&q=85') center 50%/cover
+}
+
+.project-detail-image>span {
+    position: absolute;
+    bottom: 23px;
+    left: max(25px, calc((100vw - 1112px)/2));
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: white
+}
+
+.project-outcomes {
+    background: #0c3026;
+    color: white;
+    padding: 90px max(32px, calc((100vw - 1112px)/2));
+    display: grid;
+    grid-template-columns: 1fr .8fr;
+    gap: 80px;
+    align-items: center
+}
+
+.project-outcomes>div>p {
+    max-width: 470px;
+    color: #cad5cd;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0 0 26px
+}
+
+.project-outcomes aside {
+    border-left: 1px solid rgba(255, 255, 255, .2);
+    padding-left: 34px;
+    display: grid;
+    grid-template-columns: 36px auto;
+    align-items: center;
+    gap: 8px 14px
+}
+
+.project-outcomes aside span {
+    font-size: 11px;
+    color: var(--lime);
+    font-weight: 700
+}
+
+.project-outcomes aside p {
+    color: #d1dbd3;
+    font-size: 13px;
+    line-height: 1.5
+}
+
+.project-next {
+    padding-top: 40px;
+    padding-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.project-next>span {
+    font-size: 9px;
+    color: #829078;
+    letter-spacing: 1.4px
+}
+
+.project-next a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700
+}
+
+@media(max-width:760px) {
+    .projects-hero {
+        min-height: 400px
+    }
+
+    .projects-hero-copy,
+    .project-detail-content {
+        padding: 60px 23px
+    }
+
+    .projects-hero-copy h1,
+    .project-detail-content h1 {
+        font-size: 56px;
+        letter-spacing: -3px
+    }
+
+    .projects-list {
+        padding-top: 65px;
+        padding-bottom: 70px
+    }
+
+    .projects-list-head h2 {
+        font-size: 34px
+    }
+
+    .project-card {
+        grid-template-columns: 1fr
+    }
+
+    .project-card-img {
+        height: 230px
+    }
+
+    .project-card-copy {
+        padding: 27px 22px 32px
+    }
+
+    .project-card-copy h3 {
+        font-size: 27px
+    }
+
+    .project-detail-hero {
+        min-height: 520px
+    }
+
+    .back-link {
+        margin-bottom: 65px
+    }
+
+    .project-story {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding-top: 70px;
+        padding-bottom: 70px
+    }
+
+    .project-detail-image {
+        height: 300px
+    }
+
+    .project-outcomes {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 70px 23px
+    }
+
+    .project-outcomes aside {
+        padding-left: 20px
+    }
+
+    .project-next {
+        padding: 28px 22px;
+        gap: 20px
+    }
+}

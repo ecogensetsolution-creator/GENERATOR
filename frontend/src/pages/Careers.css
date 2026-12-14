@@ -1,0 +1,261 @@
+.careers-hero {
+    min-height: 510px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #0a2d23;
+    color: white;
+    overflow: hidden
+}
+
+.careers-hero>div:first-child {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=2100&q=85') center 44%/cover
+}
+
+.careers-hero:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(4, 29, 22, .92), rgba(4, 29, 22, .58) 55%, rgba(4, 29, 22, .1))
+}
+
+.careers-hero-copy {
+    position: relative;
+    z-index: 1;
+    width: min(1176px, 100%);
+    padding: 80px 32px;
+    margin: auto
+}
+
+.careers-hero h1 {
+    font: 600 clamp(50px, 6.5vw, 76px)/1.04 Manrope;
+    letter-spacing: -3.7px;
+    margin: 19px 0
+}
+
+.careers-hero h1 em {
+    font-style: normal;
+    color: var(--lime)
+}
+
+.careers-hero-copy p {
+    color: #d5dfd7;
+    max-width: 470px;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 25px
+}
+
+.careers-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 90px;
+    padding-top: 100px;
+    padding-bottom: 105px
+}
+
+.careers-intro h2,
+.career-apply-copy h2 {
+    font: 600 clamp(39px, 4.5vw, 53px)/1.1 Manrope;
+    letter-spacing: -2px;
+    margin: 18px 0
+}
+
+.careers-intro>div+div {
+    padding-top: 7px
+}
+
+.careers-intro p,
+.career-apply-copy p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #67746b
+}
+
+.careers-intro ul {
+    padding-left: 18px;
+    color: #486c33;
+    font-size: 13px;
+    line-height: 2
+}
+
+.careers-values {
+    background: #eaf0e6;
+    padding: 90px 0 100px
+}
+
+.careers-values h2 {
+    font: 600 43px/1.08 Manrope;
+    letter-spacing: -2px;
+    margin: 17px 0 30px
+}
+
+.career-value-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px
+}
+
+.career-value-grid article {
+    background: #f5f6f1;
+    padding: 21px;
+    min-height: 175px
+}
+
+.career-value-grid article>span {
+    color: #7f9856;
+    font-weight: 700;
+    font-size: 10px
+}
+
+.career-value-grid h3 {
+    font: 600 18px Manrope;
+    margin: 29px 0 7px
+}
+
+.career-value-grid p {
+    font-size: 12px;
+    color: #69766d;
+    line-height: 1.65;
+    margin: 0
+}
+
+.career-apply {
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    gap: 80px;
+    padding-top: 100px;
+    padding-bottom: 110px;
+    align-items: start
+}
+
+.career-apply-copy {
+    position: sticky;
+    top: 120px
+}
+
+.career-apply-copy h2 {
+    font-size: 42px
+}
+
+.career-apply-copy p a {
+    color: #527c36;
+    font-weight: 700
+}
+
+.career-form-panel {
+    background: #fff;
+    padding: 32px 35px;
+    box-shadow: 0 14px 45px rgba(23, 48, 33, .05)
+}
+
+.career-form-panel h3 {
+    font: 600 26px Manrope;
+    margin: 0 0 22px
+}
+
+.career-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}
+
+.career-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #304238
+}
+
+.career-form label b {
+    color: #718d44
+}
+
+.career-form small {
+    font-weight: 400;
+    color: #8a968c
+}
+
+.career-form input[type=file] {
+    border: 1px dashed #bfcbbb;
+    padding: 13px;
+    background: #fafbf8;
+    color: #66746a;
+    font-size: 12px
+}
+
+.career-form .button {
+    align-self: flex-start;
+    margin-top: 4px
+}
+
+@media(max-width:760px) {
+    .careers-hero {
+        min-height: 500px
+    }
+
+    .careers-hero-copy {
+        padding: 65px 23px
+    }
+
+    .careers-hero h1 {
+        font-size: 51px;
+        letter-spacing: -2.8px
+    }
+
+    .careers-intro {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding-top: 70px;
+        padding-bottom: 75px
+    }
+
+    .careers-intro h2 {
+        font-size: 40px
+    }
+
+    .careers-values {
+        padding: 70px 0
+    }
+
+    .careers-values h2 {
+        font-size: 38px
+    }
+
+    .career-value-grid {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .career-value-grid article {
+        padding: 17px;
+        min-height: 165px
+    }
+
+    .career-value-grid h3 {
+        font-size: 16px;
+        margin-top: 23px
+    }
+
+    .career-apply {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding-top: 70px;
+        padding-bottom: 75px
+    }
+
+    .career-apply-copy {
+        position: static
+    }
+
+    .career-apply-copy h2 {
+        font-size: 38px
+    }
+
+    .career-form-panel {
+        padding: 25px 20px
+    }
+}
