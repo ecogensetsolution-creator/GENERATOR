@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, LockKeyhole, RefreshCw, Search } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import './Admin.css';
 
@@ -12,6 +12,7 @@ const formatter = new Intl.DateTimeFormat('en-IN', {
 export default function Admin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [inquiries, setInquiries] = useState(null);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('pages');
@@ -22,6 +23,7 @@ export default function Admin() {
 
   async function loadInquiries(event) {
     event?.preventDefault();
+    setShowPassword(false);
     setLoading(true);
     setError('');
     try {
@@ -72,7 +74,12 @@ export default function Admin() {
         <label htmlFor="admin-email">Admin email</label>
         <input id="admin-email" type="email" autoComplete="username" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
         <label htmlFor="admin-password">Admin password</label>
-        <input id="admin-password" type="password" autoComplete="current-password" maxLength={1024} required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <div className="admin-password-field">
+          <input id="admin-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={1024} required value={password} onChange={(event) => setPassword(event.target.value)} />
+          <button type="button" aria-controls="admin-password" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((visible) => !visible)}>
+            {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+          </button>
+        </div>
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>

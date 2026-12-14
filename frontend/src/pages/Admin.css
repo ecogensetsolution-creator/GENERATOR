@@ -7,6 +7,11 @@
 .admin-login h1 { font-size: 36px; margin-bottom: 22px; }
 .admin-login form { display: grid; gap: 10px; }
 .admin-login input, .admin-search { min-height: 46px; border: 1px solid #a9b8af; border-radius: 8px; padding: 0 13px; background: white; }
+.admin-password-field { position: relative; }
+.admin-password-field input { width: 100%; padding-inline-end: 50px; }
+.admin-password-field button { position: absolute; inset-block: 1px; inset-inline-end: 1px; width: 44px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
+.admin-password-field button:hover { background: #eff4f0; }
+.admin-password-field button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .admin-primary, .admin-secondary { border: 1px solid #a9b8af; border-radius: 8px; padding: 10px 15px; font-weight: 700; background: white; color: #12251e; }
 .admin-primary { margin-top: 8px; border-color: #092f26; background: #092f26; color: white; }
 .admin-error { color: #a52d22; margin: 5px 0; }
