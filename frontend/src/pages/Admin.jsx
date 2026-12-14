@@ -9,12 +9,15 @@ const formatter = new Intl.DateTimeFormat('en-IN', {
 });
 
 export default function Admin() {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [inquiries, setInquiries] = useState(null);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('pages');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const credentials = new TextEncoder().encode(email.trim().toLowerCase() + ':' + password);
+  const authorization = 'Basic ' + btoa(String.fromCharCode(...credentials));
 
   async function loadInquiries(event) {
     event?.preventDefault();
@@ -22,12 +25,12 @@ export default function Admin() {
     setError('');
     try {
       const response = await fetch(`${api}/api/admin/inquiries`, {
-        headers: { Authorization: `Bearer ${password}` },
+        headers: { Authorization: authorization },
         cache: 'no-store',
       });
       if (response.status === 401) {
         setInquiries(null);
-        throw new Error('Incorrect admin password.');
+        throw new Error('Incorrect admin email or password.');
       }
       if (!response.ok) throw new Error('The local admin API is unavailable.');
       const result = await response.json();
@@ -40,6 +43,7 @@ export default function Admin() {
   }
 
   function logout() {
+    setEmail('');
     setPassword('');
     setInquiries(null);
     setQuery('');
@@ -64,12 +68,14 @@ export default function Admin() {
       <LockKeyhole size={29} />
       <h1>Admin sign in</h1>
       <form onSubmit={loadInquiries}>
+        <label htmlFor="admin-email">Admin email</label>
+        <input id="admin-email" type="email" autoComplete="username" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
         <label htmlFor="admin-password">Admin password</label>
-        <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <input id="admin-password" type="password" autoComplete="current-password" maxLength={1024} required value={password} onChange={(event) => setPassword(event.target.value)} />
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
-    </section> : tab === 'pages' ? <AdminPages password={password} /> : <section className="admin-inquiries">
+    </section> : tab === 'pages' ? <AdminPages authorization={authorization} /> : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

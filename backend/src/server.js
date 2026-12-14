@@ -65,12 +65,16 @@ app.get('/api/health', (_req, res) => {
 function requireAdmin(req, res, next) {
   res.set('Cache-Control', 'no-store');
   const localAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+  const email = process.env.GENSET_ADMIN_EMAIL;
   const password = process.env.GENSET_ADMIN_PASSWORD;
   if (onVercel || !password || !localAddresses.includes(req.socket.remoteAddress)) return res.sendStatus(404);
 
+  const expected = email
+    ? 'Basic ' + Buffer.from(email + ':' + password, 'utf8').toString('base64')
+    : 'Bearer ' + password;
   const digest = (value) => crypto.createHash('sha256').update(value).digest();
-  if (!crypto.timingSafeEqual(digest(req.get('authorization') ?? ''), digest(`Bearer ${password}`))) {
-    return res.status(401).json({ error: 'Incorrect admin password.' });
+  if (!crypto.timingSafeEqual(digest(req.get('authorization') ?? ''), digest(expected))) {
+    return res.status(401).json({ error: 'Incorrect admin email or password.' });
   }
   next();
 }
