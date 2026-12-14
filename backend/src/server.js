@@ -19,12 +19,14 @@ if (!onVercel) {
 const inquiriesPath = path.join(dataDir, 'inquiries.jsonl');
 const mongoUri = process.env.MONGODB_URI;
 let submissions;
+let pages;
 if (mongoUri) {
   try {
     const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
     const database = client.db(process.env.MONGODB_DB || 'generator');
     await database.command({ ping: 1 });
     submissions = database.collection('submissions');
+    pages = database.collection('pages');
     console.log('MongoDB connection verified.');
   } catch (error) {
     console.error(`MongoDB connection failed (${error.name}). Check MONGODB_URI and Atlas access.`);
@@ -66,8 +68,13 @@ function requireAdmin(req, res, next) {
   res.set('Cache-Control', 'no-store');
   const localAddresses = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
   const email = process.env.GENSET_ADMIN_EMAIL;
-  const password = process.env.GENSET_ADMIN_PASSWORD;
-  if (onVercel || !password || !localAddresses.includes(req.socket.remoteAddress)) return res.sendStatus(404);
+  const password = onVercel
+    ? process.env.GENSET_ADMIN_PRODUCTION_PASSWORD
+    : process.env.GENSET_ADMIN_PASSWORD;
+  const hasAdminAccess = onVercel
+    ? req.hostname === 'admin.ecogensetsolution.com' && email
+    : localAddresses.includes(req.socket.remoteAddress);
+  if (!hasAdminAccess || !password) return res.sendStatus(404);
 
   const expected = email
     ? 'Basic ' + Buffer.from(email + ':' + password, 'utf8').toString('base64')
@@ -87,6 +94,10 @@ app.get('/api/pages/:name', async (req, res, next) => {
   if (!pageNames.has(name)) return res.sendStatus(404);
   res.set('Cache-Control', 'no-store');
   try {
+    if (pages) {
+      const savedPage = await pages.findOne({ _id: name });
+      if (savedPage || onVercel) return res.json(savedPage?.content ?? null);
+    }
     const content = await readFile(contentPath(name), 'utf8');
     res.json(JSON.parse(content));
   } catch (error) {
@@ -115,6 +126,11 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
   const destination = contentPath(name);
   const temporary = `${destination}.${crypto.randomUUID()}.tmp`;
   try {
+    if (pages) {
+      await pages.updateOne({ _id: name }, { $set: { content } }, { upsert: true });
+      return res.json(content);
+    }
+    if (onVercel) return res.status(503).json({ error: 'MongoDB is unavailable.' });
     await writeFile(temporary, JSON.stringify(content), { flag: 'wx' });
     await rename(temporary, destination);
     res.json(content);
@@ -126,6 +142,12 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
 
 app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
   try {
+    if (onVercel) {
+      if (!submissions) return res.status(503).json({ error: 'MongoDB is unavailable.' });
+      const inquiries = await submissions.find({ type: 'contact' }, { projection: { _id: 0 } })
+        .sort({ receivedAt: -1 }).toArray();
+      return res.json({ inquiries });
+    }
     const contents = await readFile(inquiriesPath, 'utf8').catch((error) => {
       if (error.code === 'ENOENT') return '';
       throw error;

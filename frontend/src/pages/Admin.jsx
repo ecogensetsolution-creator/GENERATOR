@@ -3,7 +3,8 @@ import { ArrowLeft, LockKeyhole, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import './Admin.css';
 
-const api = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
+const onAdminDomain = window.location.hostname === 'admin.ecogensetsolution.com';
+const api = onAdminDomain ? '' : import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const formatter = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
 });
@@ -32,11 +33,11 @@ export default function Admin() {
         setInquiries(null);
         throw new Error('Incorrect admin email or password.');
       }
-      if (!response.ok) throw new Error('The local admin API is unavailable.');
+      if (!response.ok) throw new Error('The admin API is unavailable.');
       const result = await response.json();
       setInquiries(result.inquiries);
     } catch (failure) {
-      setError(failure.message === 'Failed to fetch' ? 'Could not connect to the local API.' : failure.message);
+      setError(failure.message === 'Failed to fetch' ? 'Could not connect to the admin API.' : failure.message);
     } finally {
       setLoading(false);
     }
@@ -57,7 +58,7 @@ export default function Admin() {
 
   return <main className="admin-page">
     <header className="admin-bar">
-      <a href="/" className="admin-home"><ArrowLeft size={17} /> Eco Genset Solution</a>
+      <a href={onAdminDomain ? 'https://ecogensetsolution.com/' : '/'} className="admin-home"><ArrowLeft size={17} /> Eco Genset Solution</a>
       {inquiries && <nav className="admin-actions" aria-label="Admin sections">
         <button className="admin-secondary" type="button" aria-pressed={tab === 'pages'} onClick={() => setTab('pages')}>Pages</button>
         <button className="admin-secondary" type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}>Enquiries</button>
@@ -75,7 +76,7 @@ export default function Admin() {
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
-    </section> : tab === 'pages' ? <AdminPages authorization={authorization} /> : <section className="admin-inquiries">
+    </section> : tab === 'pages' ? <AdminPages api={api} authorization={authorization} /> : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

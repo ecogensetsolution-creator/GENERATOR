@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { pageApi, pages } from '../pageContent.js';
+import { pages } from '../pageContent.js';
 
 const fields = [['heading', 'Heading', 100], ['subtitle', 'Subtitle', 120], ['body', 'Page text', 5000]];
 
-export default function AdminPages({ authorization }) {
+export default function AdminPages({ api, authorization }) {
   const [name, setName] = useState('home');
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState('');
@@ -12,7 +12,7 @@ export default function AdminPages({ authorization }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${pageApi}/api/pages/${name}`, { signal: controller.signal })
+    fetch(`${api}/api/pages/${name}`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Could not load this page.');
         return response.json();
@@ -22,7 +22,7 @@ export default function AdminPages({ authorization }) {
         if (!controller.signal.aborted) setError(failure.message);
       });
     return () => controller.abort();
-  }, [name]);
+  }, [api, name]);
 
   function selectPage(event) {
     setName(event.target.value);
@@ -37,7 +37,7 @@ export default function AdminPages({ authorization }) {
     setStatus('');
     setError('');
     try {
-      const response = await fetch(`${pageApi}/api/admin/pages/${name}`, {
+      const response = await fetch(`${api}/api/admin/pages/${name}`, {
         method: 'PUT',
         headers: { Authorization: authorization, 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),

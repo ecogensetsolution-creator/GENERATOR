@@ -19,6 +19,7 @@ function NotFound() { return <main className="not-found"><span className="eyebro
 
 export default function App() {
   const { pathname } = useLocation();
+  if (window.location.hostname === 'admin.ecogensetsolution.com') return <Admin />;
   if (/^\/admin\/?$/i.test(pathname)) return <Admin />;
   const isGenset = ['/', '/about', '/blog', '/contact', '/generator-quote', '/services'].includes(pathname.replace(/\/$/, '') || '/');
   return <><PageMotion /><Header isGenset={isGenset} solid={/^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
