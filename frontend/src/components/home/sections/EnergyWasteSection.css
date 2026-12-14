@@ -7,7 +7,7 @@
 }
 
 .rental-range {
-  max-width: 1200px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 
@@ -45,14 +45,22 @@
 .rental-range-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(16px, 2.5vw, 28px);
 }
 
 .rental-range-card {
-  overflow: hidden;
-  border: 1px solid #cbdcd1;
-  border-radius: 20px;
-  background: #f8fbf7;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.rental-range-card:first-child {
+  padding-top: clamp(24px, 5vw, 72px);
+}
+
+.rental-range-card:nth-child(2) {
+  flex-direction: column-reverse;
 }
 
 .rental-range-card img {
@@ -60,39 +68,55 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+  object-position: center 66%;
+  border-radius: 22px;
   background: #d9e8dc;
 }
 
 .rental-range-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: clamp(18px, 3vw, 30px);
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: 22px;
+  background: #ffbd62;
   color: #12392e;
+}
+
+.rental-range-card:nth-child(2) .rental-range-detail {
+  background: #d4ff9a;
 }
 
 .rental-range-detail span {
   display: block;
-  font-size: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed #12392e80;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .065em;
+  text-transform: uppercase;
 }
 
 .rental-range-detail h3 {
-  margin: 2px 0 0;
-  font: 700 clamp(30px, 4vw, 48px)/1.05 Manrope, sans-serif;
+  margin: 16px 0 0;
+  font: 600 clamp(44px, 6vw, 80px)/1.05 Manrope, sans-serif;
   letter-spacing: -.045em;
 }
 
 .rental-range-detail p {
-  flex: 1 1 165px;
-  max-width: 245px;
   margin: 0;
-  color: #39544a;
+  color: #234337;
 }
 
 @media (max-width: 650px) {
   .rental-range-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rental-range-card:first-child {
+    padding-top: 0;
+  }
+
+  .rental-range-card:nth-child(2) {
+    flex-direction: column;
   }
 }

@@ -4,17 +4,17 @@ import './EnergyWasteSection.css';
 
 const rentalRange = [
   {
-    label: 'Starting at',
+    label: 'Rental range starts at',
     capacity: '10 kVA',
     image: '/images/generators/generator-05.jpg',
     alt: 'Trailer-mounted rental generator',
     description: 'Temporary power for smaller sites, events and productions.',
   },
   {
-    label: 'Available up to',
+    label: 'Rental range up to',
     capacity: '500 kVA',
-    image: '/images/generators/generator-44.jpg',
-    alt: 'Enclosed diesel generator in the rental fleet',
+    image: '/images/generators/generator-26.jpg',
+    alt: 'Diesel generators lined up in the rental fleet',
     description: 'Rental options for larger construction sites and industrial loads.',
   },
 ];
