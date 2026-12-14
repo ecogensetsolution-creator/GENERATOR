@@ -30,6 +30,7 @@ export default function Admin() {
       const response = await fetch(`${api}/api/admin/inquiries`, {
         headers: { Authorization: authorization },
         cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
       });
       if (response.status === 401) {
         setInquiries(null);
@@ -39,7 +40,11 @@ export default function Admin() {
       const result = await response.json();
       setInquiries(result.inquiries);
     } catch (failure) {
-      setError(failure.message === 'Failed to fetch' ? 'Could not connect to the admin API.' : failure.message);
+      if (failure.name === 'TimeoutError') {
+        setError('Sign-in timed out. Please try again.');
+      } else {
+        setError(failure.message === 'Failed to fetch' ? 'Could not connect to the admin API.' : failure.message);
+      }
     } finally {
       setLoading(false);
     }
