@@ -1,4 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci --include=dev && npm ci --prefix ../backend --omit=dev"
+  "installCommand": "npm ci --include=dev && npm ci --prefix ../backend --omit=dev",
+  "rewrites": [
+    {
+      "source": "/:page(about|admin|blog|careers|contact|generator-quote|industries|news|projects|services|solutions)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/index.html"
+    }
+  ]
 }
