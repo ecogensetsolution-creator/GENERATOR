@@ -783,9 +783,9 @@
 }
 
 .genset-footer {
-    background: #0a271f;
-    color: #f3f7ef;
-    border-top: 1px solid #28473b;
+    background: #e4ece7;
+    color: #15382c;
+    border-top: 1px solid #c2d1c7;
 }
 
 .genset-footer-inner {
@@ -799,7 +799,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 24px 32px;
-    padding-block: 31px;
+    padding-block: 40px;
 }
 
 .genset-footer-brand .genset-logo {
@@ -811,7 +811,7 @@
 .genset-footer-brand p {
     margin: 9px 0 0;
     font-size: 13px;
-    color: #bed1c5;
+    color: #3d584a;
 }
 
 .genset-footer nav {
@@ -832,17 +832,17 @@
     gap: 8px;
     min-height: 42px;
     padding: 8px 13px;
-    border: 1px solid #91ad9e;
+    border: 1px solid #658777;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 700;
-    color: #edf5e9;
+    color: #15382c;
 }
 
 .genset-footer-bottom {
     padding-block: 14px;
-    border-top: 1px solid #365449;
-    color: #bed1c5;
+    border-top: 1px solid #c2d1c7;
+    color: #3d584a;
     font-size: 12px;
 }
 
