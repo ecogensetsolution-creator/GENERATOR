@@ -1,3 +1,7 @@
+.home-page:has(> .home-mission) {
+  display: flow-root;
+}
+
 .home-mission {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
