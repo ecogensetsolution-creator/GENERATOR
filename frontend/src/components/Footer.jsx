@@ -1,21 +1,31 @@
-import { ArrowUpRight, Linkedin } from 'lucide-react';
+import { ArrowUpRight, Linkedin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { rentalNumbers } from '../businessContact.js';
+
 export default function Footer({ isGenset = false }) {
   if (isGenset) return <footer className="genset-footer">
     <div className="genset-footer-inner">
       <div className="genset-footer-main">
         <div className="genset-footer-brand">
-          <Link to="/"><img className="genset-logo" src="/images/eco-genset-logo.png" alt="Eco Genset Solution home" width="150" height="62" /></Link>
+          <Link to="/" className="genset-footer-logo"><img className="genset-logo" src="/images/eco-genset-logo.png" alt="Eco Genset Solution home" width="150" height="62" /></Link>
+          <p>Diesel generator rentals from 10 to 500 kVA.</p>
           <p>Daria, Chandigarh, India</p>
         </div>
-        <nav aria-label="Footer navigation">
+        <nav aria-labelledby="genset-footer-navigation">
+          <h2 id="genset-footer-navigation">Explore</h2>
           <Link to="/">Home</Link>
           <Link to="/about">About Us</Link>
           <Link to="/services">Services</Link>
           <Link to="/blog">Blog</Link>
           <Link to="/contact">Contact Us</Link>
         </nav>
-        <Link to="/generator-quote" className="genset-footer-quote">Get a quote <ArrowUpRight size={16} /></Link>
+        <div className="genset-footer-contact">
+          <h2>Rental enquiries</h2>
+          <a href={`tel:${rentalNumbers[0].replace(/\s/g, '')}`} className="genset-footer-phone">
+            <Phone size={16} aria-hidden="true" /> {rentalNumbers[0]}
+          </a>
+          <Link to="/generator-quote" className="genset-footer-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
       </div>
       <div className="genset-footer-bottom">© {new Date().getFullYear()} Eco Genset Solution</div>
     </div>
