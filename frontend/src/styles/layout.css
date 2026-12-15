@@ -866,11 +866,21 @@
 }
 
 .genset-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
     padding-block: 16px 22px;
     padding-inline-end: 60px;
     border-top: 1px solid #36564a;
     color: #c2d6ca;
     font-size: 13px;
+}
+
+.genset-footer-bottom a {
+    color: #d6f39c;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 @media (max-width: 760px) {

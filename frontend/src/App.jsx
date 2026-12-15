@@ -15,6 +15,8 @@ import Admin from './pages/Admin.jsx';
 import ContentPage from './pages/ContentPage.jsx';
 import './styles/layout.css';
 
+const rentalMessage = 'Hi, I’d like to rent a generator. Could you please share the available options and pricing?';
+
 function NotFound() { return <main className="not-found"><span className="eyebrow">404 — PAGE NOT FOUND</span><h1>Looks like we lost our energy.</h1><a className="button button-dark" href="/">Back to home ↗</a></main>; }
 
 export default function App() {
@@ -37,7 +39,7 @@ export default function App() {
     <Route path="/news" element={<News />} />
     <Route path="*" element={<NotFound />} />
   </Routes><Footer isGenset={isGenset} />
-    {isGenset && <a className="button whatsapp-button" href={`https://wa.me/${rentalNumbers[0].replace(/\D/g, '')}`}
+    {isGenset && <a className="button whatsapp-button" href={`https://wa.me/${rentalNumbers[0].replace(/\D/g, '')}?text=${encodeURIComponent(rentalMessage)}`}
       target="_blank" rel="noopener noreferrer" aria-label={`Chat on WhatsApp at ${rentalNumbers[0]}`}>
       <MessageCircle size={23} aria-hidden="true" /><span>WhatsApp</span>
     </a>}

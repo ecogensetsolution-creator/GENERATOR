@@ -27,7 +27,10 @@ export default function Footer({ isGenset = false }) {
           <Link to="/generator-quote" className="genset-footer-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
-      <div className="genset-footer-bottom">© {new Date().getFullYear()} Eco Genset Solution</div>
+      <div className="genset-footer-bottom">
+        <span>© {new Date().getFullYear()} Eco Genset Solution</span>
+        <span>Designed by <a href="https://webxcapital.com/" target="_blank" rel="noopener noreferrer">WebXCapital</a></span>
+      </div>
     </div>
   </footer>;
 
