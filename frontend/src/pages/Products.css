@@ -27,6 +27,8 @@
     padding-block: clamp(32px, 5vw, 62px) clamp(56px, 7vw, 94px);
 }
 
+.fleet-services.section-wrap { width: min(1440px, calc(100% - 48px)); max-width: none; }
+
 .product-intro { margin: 0; color: #41564c; white-space: pre-wrap; }
 
 .genset-about-intro {
@@ -88,6 +90,9 @@
 .product-photos h2 { margin: 8px 0 18px; font: 650 clamp(23px, 3.4vw, 34px)/1.15 Manrope, sans-serif; letter-spacing: -.03em; }
 .product-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .product-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: #e9f1e6; }
+.fleet-photo-card { display: grid; gap: 10px; overflow: hidden; padding: 8px; border: 1px solid #dbe4d9; border-radius: 14px; background: #fff; }
+.fleet-photo-card img { display: block; border-radius: 8px; }
+.fleet-photo-card .button { min-height: 44px; gap: 8px; padding: 8px; text-align: center; }
 
 @media (max-width: 880px) {
     .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -102,6 +107,7 @@
 }
 
 @media (max-width: 470px) {
+    .fleet-services.section-wrap { width: calc(100% - 32px); }
     .product-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .product-grid { grid-template-columns: 1fr; gap: 12px; }
 }

@@ -29,6 +29,8 @@
 .admin-details { border-top: 1px solid #dfe5dc; overflow-wrap: anywhere; }
 .admin-details a { text-decoration: underline; }
 .admin-details p { white-space: pre-wrap; margin-bottom: 0; }
+.admin-fleet-photo { display: grid; gap: 8px; width: fit-content; margin-top: 16px; }
+.admin-fleet-photo img { width: min(240px, 100%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .admin-editor { max-width: 740px; margin-top: 20px; display: grid; gap: 12px; padding: 22px; border: 1px solid #dfe5dc; border-radius: 12px; background: white; }
 .admin-field { display: grid; gap: 6px; }
 .admin-editor input, .admin-editor textarea, .admin-editor select { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid #a9b8af; padding: 10px 12px; background: white; color: inherit; }

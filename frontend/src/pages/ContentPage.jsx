@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Factory, PlugZap, Sun, Truck } from 'lucide-react';
 import { pageApi, usePageContent } from '../pageContent.js';
+import { fleetPhotoPath } from '../businessContact.js';
 import './Contact.css';
 import './Products.css';
 
@@ -42,9 +43,12 @@ function FleetPhotos() {
     <>
       <div className="product-gallery">
         {fleetPhotos.slice(0, visibleCount).map((number) => (
-          <img key={number} loading="lazy" decoding="async"
-            src={`/images/generators/generator-${String(number).padStart(2, '0')}.jpg`}
-            alt={`Eco Genset generator fleet photo ${number}`} />
+          <article className="fleet-photo-card" key={number}>
+            <img loading="lazy" decoding="async" src={fleetPhotoPath(number)}
+              alt={`Eco Genset generator fleet photo ${number}`} />
+            <Link className="button button-dark" to={`/generator-quote?photo=${number}`}
+              aria-label={`Inquiry now for generator photo ${number}`}>Inquiry now <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </article>
         ))}
       </div>
       {visibleCount < fleetPhotos.length && <div ref={morePhotos} aria-hidden="true" />}
@@ -53,7 +57,7 @@ function FleetPhotos() {
 }
 
 function Products({ content }) {
-  return <section className="section-wrap product-content">
+  return <section className="section-wrap product-content fleet-services">
     <p className="product-intro">{content.body}</p>
     <div className="product-grid">
       {services.map(([title, description, Icon]) => <article className="product-card" key={title}>

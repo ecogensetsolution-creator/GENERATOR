@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import ContactForm from '../components/ContactForm.jsx';
 import './Contact.css';
 import { usePageContent } from '../pageContent.js';
-import { rentalNumbers } from '../businessContact.js';
+import { fleetPhotoPath, rentalNumbers } from '../businessContact.js';
 const officeAddress = '0330/H, Railway Station Road, near Government School, Daria, Chandigarh 160101';
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Eco Genset Solution, ${officeAddress}`)}`;
 const rentalOptions = ['Diesel Generator Rental', 'Electric Power Generators', 'Portable Generators', 'Solar Generators'];
@@ -12,7 +12,9 @@ export default function Contact({ isGenset = false, isQuote = false }) {
   const content = usePageContent('contact');
   const [searchParams] = useSearchParams();
   const product = searchParams.get('product');
-  const selectedProduct = isQuote && rentalOptions.includes(product) ? product : '';
+  const photo = searchParams.get('photo');
+  const selectedPhoto = isQuote && /^(?:[1-9]|[1-3][0-9]|4[0-7])$/.test(photo ?? '') ? Number(photo) : null;
+  const selectedProduct = isQuote && rentalOptions.includes(product) ? product : selectedPhoto ? rentalOptions[0] : '';
   if (isGenset) return <main className={isQuote ? 'genset-contact genset-quote' : 'genset-contact'}>
     <div className="genset-content-layout genset-contact-intro">
       <h1>{content.heading}</h1>
@@ -29,7 +31,12 @@ export default function Contact({ isGenset = false, isQuote = false }) {
       </aside>
       <section className="contact-form-panel genset-contact-form" aria-labelledby="genset-enquiry-heading">
         <div className="contact-form-heading"><h2 id="genset-enquiry-heading">{content.subtitle}</h2></div>
-        <ContactForm key={selectedProduct} brand="Eco Genset Solution" enquiryOptions={rentalOptions} initialEnquiryType={selectedProduct} />
+        {selectedPhoto && <div className="quote-selected-photo">
+          <img src={fleetPhotoPath(selectedPhoto)} alt={`Selected generator photo ${selectedPhoto}`} />
+          <span>Selected generator · Photo {selectedPhoto}</span>
+        </div>}
+        <ContactForm key={selectedPhoto ?? selectedProduct} brand="Eco Genset Solution" enquiryOptions={rentalOptions}
+          initialEnquiryType={selectedProduct} fleetPhoto={selectedPhoto} />
       </section>
     </section>
   </main>;

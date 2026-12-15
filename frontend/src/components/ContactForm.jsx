@@ -4,12 +4,13 @@ import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const defaultOptions = ['Industrial heat solution', 'Partnership', 'Investment', 'Media', 'General enquiry'];
 
-export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, initialEnquiryType = '' }) {
+export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, initialEnquiryType = '', fleetPhoto = null }) {
   const [state, setState] = useState({ loading: false, error: '', success: '' });
   async function submit(event) {
     event.preventDefault(); setState({ loading: true, error: '', success: '' });
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    if (fleetPhoto !== null) data.fleetPhoto = fleetPhoto;
     data.consent = Boolean(form.elements.consent.checked);
     try {
       const response = await fetch(`${API}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });

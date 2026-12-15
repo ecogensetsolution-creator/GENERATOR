@@ -207,13 +207,16 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
   }
 });
 
+const resendVariables = ['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'RESEND_TO_EMAIL'];
+const missingResendVariables = () => resendVariables.filter((key) => !process.env[key]?.trim());
+
 app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
   try {
     if (onVercel) {
       if (!submissions) return res.status(503).json({ error: 'MongoDB is unavailable.' });
       const inquiries = await submissions.find({ type: 'contact' }, { projection: { _id: 0 } })
         .sort({ receivedAt: -1 }).toArray();
-      return res.json({ inquiries });
+      return res.json({ inquiries, missingEmailSettings: missingResendVariables() });
     }
     const contents = await readFile(inquiriesPath, 'utf8').catch((error) => {
       if (error.code === 'ENOENT') return '';
@@ -226,49 +229,60 @@ app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
       inquiries.push(...atlasInquiries);
       inquiries.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
     }
-    res.json({ inquiries });
+    res.json({ inquiries, missingEmailSettings: missingResendVariables() });
   } catch (error) {
     next(error);
   }
 });
-async function notifyRentalTeam(inquiryId) {
+async function notifyRentalTeam({ id, fleetPhoto }) {
   const { RESEND_API_KEY, RESEND_FROM_EMAIL, RESEND_TO_EMAIL } = process.env;
-  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !RESEND_TO_EMAIL) return;
+  const missing = missingResendVariables();
+  if (missing.length) {
+    if (onVercel) console.warn('Enquiry email skipped. Missing settings:', missing.join(', '));
+    return;
+  }
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
+      Authorization: `Bearer ${RESEND_API_KEY.trim()}`,
       'Content-Type': 'application/json',
-      'Idempotency-Key': `generator-enquiry/${inquiryId}`,
+      'Idempotency-Key': `generator-enquiry/${id}`,
     },
     signal: AbortSignal.timeout(5000),
     body: JSON.stringify({
-      from: RESEND_FROM_EMAIL,
-      to: [RESEND_TO_EMAIL],
+      from: RESEND_FROM_EMAIL.trim(),
+      to: [RESEND_TO_EMAIL.trim()],
       subject: 'New generator enquiry',
-      text: 'A new enquiry is available in the Eco Genset Solution admin panel: https://admin.ecogensetsolution.com/',
+      text: [
+        'A new enquiry is available in the Eco Genset Solution admin panel: https://admin.ecogensetsolution.com/',
+        ...(fleetPhoto ? [`Selected generator photo: https://ecogensetsolution.com/images/generators/generator-${String(fleetPhoto).padStart(2, '0')}.jpg`] : []),
+      ].join('\n\n'),
     }),
   });
   if (!response.ok) throw new Error(`Resend HTTP ${response.status}`);
 }
 
 app.post('/api/contact', async (req, res, next) => {
-  const { firstName, lastName, email, enquiryType, message, consent, enquiryWebsiteCheck } = req.body ?? {};
+  const { firstName, lastName, email, enquiryType, message, consent, enquiryWebsiteCheck, fleetPhoto } = req.body ?? {};
   if (enquiryWebsiteCheck) return res.status(400).json({ error: 'Invalid submission.' });
+  if (fleetPhoto !== undefined && (!Number.isInteger(fleetPhoto) || fleetPhoto < 1 || fleetPhoto > 47)) {
+    return res.status(400).json({ error: 'The selected generator photo is unavailable.' });
+  }
   const fields = [[firstName, 100], [lastName, 100], [email, 254], [message, 5000]];
   if (fields.some(([value, limit]) => typeof value !== 'string' || !value.trim() || value.length > limit)
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || consent !== true) {
     return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
   }
   const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: typeof enquiryType === 'string' ? enquiryType.trim().slice(0, 100) || 'General enquiry' : 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
+  if (fleetPhoto !== undefined) inquiry.fleetPhoto = fleetPhoto;
   try {
     await saveSubmission(inquiry);
   } catch (error) {
     return next(error);
   }
   try {
-    await notifyRentalTeam(inquiry.id);
+    await notifyRentalTeam(inquiry);
   } catch (error) {
     console.error('Enquiry saved but email delivery failed.', error.message);
   }

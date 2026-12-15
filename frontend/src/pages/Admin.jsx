@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import AdminBlog from './AdminBlog.jsx';
+import { fleetPhotoPath } from '../businessContact.js';
 import './Admin.css';
 
 const onAdminDomain = window.location.hostname === 'admin.ecogensetsolution.com';
@@ -15,6 +16,7 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [inquiries, setInquiries] = useState(null);
+  const [missingEmailSettings, setMissingEmailSettings] = useState([]);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('pages');
   const [loading, setLoading] = useState(false);
@@ -32,7 +34,10 @@ export default function Admin() {
         });
         if (response.ok) {
           const result = await response.json();
-          if (!controller.signal.aborted) setInquiries(result.inquiries);
+          if (!controller.signal.aborted) {
+            setInquiries(result.inquiries);
+            setMissingEmailSettings(result.missingEmailSettings ?? []);
+          }
         }
       } catch {
         // The sign-in form remains available if the session cannot be restored.
@@ -68,6 +73,7 @@ export default function Admin() {
       if (!response.ok) throw new Error('The admin API is unavailable.');
       const result = await response.json();
       setInquiries(result.inquiries);
+      setMissingEmailSettings(result.missingEmailSettings ?? []);
       setPassword('');
     } catch (failure) {
       if (failure.name === 'TimeoutError') {
@@ -93,6 +99,7 @@ export default function Admin() {
       setEmail('');
       setPassword('');
       setInquiries(null);
+      setMissingEmailSettings([]);
       setQuery('');
       setTab('pages');
     } catch {
@@ -140,11 +147,19 @@ export default function Admin() {
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
+      {missingEmailSettings.length > 0 && <p className="admin-error" role="status">Email notifications are off. Missing settings: {missingEmailSettings.join(', ')}.</p>}
       <label className="admin-search"><Search size={18} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search enquiries" aria-label="Search enquiries" /></label>
       {matches.length ? <ul className="admin-results">{matches.map((inquiry) => <li key={inquiry.id}>
         <details>
           <summary><span><strong>{inquiry.firstName} {inquiry.lastName}</strong><span>{inquiry.enquiryType}</span></span><time dateTime={inquiry.receivedAt}>{formatter.format(new Date(inquiry.receivedAt))}</time></summary>
-          <div className="admin-details"><a href={`mailto:${inquiry.email}`}>{inquiry.email}</a><p>{inquiry.message}</p></div>
+          <div className="admin-details">
+            <a href={`mailto:${inquiry.email}`}>{inquiry.email}</a>
+            <p>{inquiry.message}</p>
+            {inquiry.fleetPhoto && <a className="admin-fleet-photo" href={fleetPhotoPath(inquiry.fleetPhoto)} target="_blank" rel="noreferrer">
+              <img src={fleetPhotoPath(inquiry.fleetPhoto)} alt="" loading="lazy" />
+              View generator photo {inquiry.fleetPhoto}
+            </a>}
+          </div>
         </details>
       </li>)}</ul> : <div className="admin-empty">{search ? 'No enquiries match your search.' : 'No quote enquiries yet.'}</div>}
     </section>}
