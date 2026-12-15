@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Factory, PlugZap, Sun, Truck } from 'lucide-react';
 import { usePageContent } from '../pageContent.js';
-import ContactForm from '../components/ContactForm.jsx';
 import './Contact.css';
 import './Products.css';
 
@@ -16,18 +15,44 @@ const services = [
 const featuredPhotos = [26, 44, 34, 5, 23, 21];
 const additionalPhotos = Array.from({ length: 47 }, (_, index) => index + 1)
   .filter((number) => !featuredPhotos.includes(number));
+const fleetPhotos = [...featuredPhotos, ...additionalPhotos];
+const photoBatchSize = 9;
 
-function FleetPhotos({ numbers }) {
-  return <div className="product-gallery">
-    {numbers.map((number) => <img key={number} loading="lazy" decoding="async"
-      src={`/images/generators/generator-${String(number).padStart(2, '0')}.jpg`}
-      alt={`Eco Genset generator fleet photo ${number}`} />)}
-  </div>;
+function FleetPhotos() {
+  const [visibleCount, setVisibleCount] = useState(featuredPhotos.length);
+  const morePhotos = useRef(null);
+
+  useEffect(() => {
+    if (visibleCount >= fleetPhotos.length) return;
+    if (!('IntersectionObserver' in window)) {
+      setVisibleCount(fleetPhotos.length);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setVisibleCount((count) => Math.min(count + photoBatchSize, fleetPhotos.length));
+    }, { rootMargin: '600px 0px' });
+    observer.observe(morePhotos.current);
+    return () => observer.disconnect();
+  }, [visibleCount]);
+
+  return (
+    <>
+      <div className="product-gallery">
+        {fleetPhotos.slice(0, visibleCount).map((number) => (
+          <img key={number} loading="lazy" decoding="async"
+            src={`/images/generators/generator-${String(number).padStart(2, '0')}.jpg`}
+            alt={`Eco Genset generator fleet photo ${number}`} />
+        ))}
+      </div>
+      {visibleCount < fleetPhotos.length && <div ref={morePhotos} aria-hidden="true" />}
+    </>
+  );
 }
 
 function Products({ content }) {
-  const [product, setProduct] = useState('');
-
   return <section className="section-wrap product-content">
     <p className="product-intro">{content.body}</p>
     <div className="product-grid">
@@ -35,24 +60,12 @@ function Products({ content }) {
         <span className="product-card-icon"><Icon size={24} aria-hidden="true" /></span>
         <h2>{title}</h2>
         <p>{description}</p>
-        <a href="#product-enquiry" aria-label={`Enquire about ${title}`} onClick={() => setProduct(title)}>Enquire <ArrowUpRight size={16} /></a>
+        <Link to={`/generator-quote?product=${encodeURIComponent(title)}`} aria-label={`Enquire about ${title}`}>Enquire <ArrowUpRight size={16} /></Link>
       </article>)}
     </div>
-    <section className="product-enquiry" id="product-enquiry" aria-labelledby="product-enquiry-title">
-      <div className="product-enquiry-media">
-        <img src="/images/generators/generator-23.jpg" alt="Eco Genset generator at a project site" loading="lazy" />
-        <div><strong>10–500 kVA</strong><span>Diesel generator rental range</span></div>
-      </div>
-      <div className="contact-form-panel">
-        <div className="contact-form-heading"><h2 id="product-enquiry-title">Product enquiry</h2><p>Tell us where and when you need power, and the equipment you plan to run.</p></div>
-        <ContactForm brand="Eco Genset Solution" enquiryOptions={services.map(([title]) => title)}
-          enquiryType={product} onEnquiryTypeChange={setProduct} requireEnquiryType />
-      </div>
-    </section>
     <section className="product-photos" aria-labelledby="fleet-photos">
       <h2 id="fleet-photos">Generator fleet photos</h2>
-      <FleetPhotos numbers={featuredPhotos} />
-      <details><summary>See all 47 photos</summary><FleetPhotos numbers={additionalPhotos} /></details>
+      <FleetPhotos />
     </section>
   </section>;
 }
@@ -87,15 +100,44 @@ function AboutCompany({ content }) {
   );
 }
 
+const quoteChecklist = [
+  ['List your equipment', 'Note the tools, lighting, sound or other equipment you need to run. If you have power ratings, include them with your enquiry.'],
+  ['Share the site location', 'Include the site address and any access restrictions that may affect generator delivery.'],
+  ['Confirm your rental dates', 'Share when you need power to start and when the equipment can be collected. Mention any setup or rehearsal dates.'],
+];
+
+function GeneratorBlog({ content }) {
+  return (
+    <section className="section-wrap product-content generator-blog" aria-labelledby="quote-checklist-title">
+      <div className="generator-blog-intro">
+        <h2 id="quote-checklist-title">Before you request a generator quote</h2>
+        <p className="product-intro">{content.body}</p>
+      </div>
+      <ul className="generator-blog-checklist">
+        {quoteChecklist.map(([title, description]) => (
+          <li className="product-card" key={title}>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="generator-blog-action">
+        <p>Have your project details ready?</p>
+        <Link className="button button-lime" to="/generator-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </div>
+    </section>
+  );
+}
+
 export default function ContentPage({ name }) {
   const content = usePageContent(name);
   return <main className="contact-page">
     <section className={`contact-hero genset-content-hero genset-hero-${name}`}><div className="contact-hero-inner">
       <span className="eyebrow eyebrow-light">ECO GENSET SOLUTION</span>
       <h1>{content.heading}<br /><em>{content.subtitle}</em></h1>
-      {name === 'services' && <a className="button button-lime" href="#product-enquiry">Request a quote <ArrowUpRight size={16} /></a>}
+      {name === 'services' && <Link className="button button-lime" to="/generator-quote">Request a quote <ArrowUpRight size={16} /></Link>}
     </div></section>
-    {name === 'services' ? <Products content={content} /> : name === 'about' ? <AboutCompany content={content} /> : <section className="contact-layout section-wrap genset-content-layout">
+    {name === 'services' ? <Products content={content} /> : name === 'about' ? <AboutCompany content={content} /> : name === 'blog' ? <GeneratorBlog content={content} /> : <section className="contact-layout section-wrap genset-content-layout">
       <div className="contact-form-panel" style={{ whiteSpace: 'pre-wrap' }}>{content.body}</div>
       <aside className="contact-sidebar">
         <Link className="button button-dark" to="/contact">Get a quote <ArrowUpRight size={16} /></Link>

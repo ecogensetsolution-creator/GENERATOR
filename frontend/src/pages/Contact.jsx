@@ -1,13 +1,18 @@
 import { ArrowUpRight, MapPin, Mail, Phone } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import ContactForm from '../components/ContactForm.jsx';
 import './Contact.css';
 import { usePageContent } from '../pageContent.js';
 import { rentalNumbers } from '../businessContact.js';
 const officeAddress = '0330/H, Railway Station Road, near Government School, Daria, Chandigarh 160101';
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Eco Genset Solution, ${officeAddress}`)}`;
+const rentalOptions = ['Diesel Generator Rental', 'Electric Power Generators', 'Portable Generators', 'Solar Generators'];
 
 export default function Contact({ isGenset = false, isQuote = false }) {
   const content = usePageContent('contact');
+  const [searchParams] = useSearchParams();
+  const product = searchParams.get('product');
+  const selectedProduct = isQuote && rentalOptions.includes(product) ? product : '';
   if (isGenset) return <main className={isQuote ? 'genset-contact genset-quote' : 'genset-contact'}>
     <div className="genset-content-layout genset-contact-intro">
       <h1>{content.heading}</h1>
@@ -24,7 +29,7 @@ export default function Contact({ isGenset = false, isQuote = false }) {
       </aside>
       <section className="contact-form-panel genset-contact-form" aria-labelledby="genset-enquiry-heading">
         <div className="contact-form-heading"><h2 id="genset-enquiry-heading">{content.subtitle}</h2></div>
-        <ContactForm brand="Eco Genset Solution" enquiryOptions={['Diesel Generator Rental', 'Electric Power Generators', 'Portable Generators', 'Solar Generators']} />
+        <ContactForm key={selectedProduct} brand="Eco Genset Solution" enquiryOptions={rentalOptions} initialEnquiryType={selectedProduct} />
       </section>
     </section>
   </main>;
