@@ -6,9 +6,9 @@ import { rentalNumbers } from '../businessContact.js';
 const officeAddress = '0330/H, Railway Station Road, near Government School, Daria, Chandigarh 160101';
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Eco Genset Solution, ${officeAddress}`)}`;
 
-export default function Contact({ isGenset = false }) {
+export default function Contact({ isGenset = false, isQuote = false }) {
   const content = usePageContent('contact');
-  if (isGenset) return <main className="genset-contact">
+  if (isGenset) return <main className={isQuote ? 'genset-contact genset-quote' : 'genset-contact'}>
     <div className="genset-content-layout genset-contact-intro">
       <h1>{content.heading}</h1>
       <p>{content.body}</p>

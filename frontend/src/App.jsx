@@ -29,7 +29,7 @@ export default function App() {
     <Route path="/about" element={<ContentPage name="about" />} />
     <Route path="/blog" element={<ContentPage name="blog" />} />
     <Route path="/services" element={<ContentPage name="services" />} />
-    <Route path="/generator-quote" element={<Contact isGenset />} />
+    <Route path="/generator-quote" element={<Contact isGenset isQuote />} />
     <Route path="/solutions" element={<Solutions />} />
     <Route path="/industries" element={<Industries />} />
     <Route path="/projects" element={<Projects />} />

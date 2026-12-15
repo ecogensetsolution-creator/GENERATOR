@@ -192,17 +192,46 @@ app.get('/api/admin/inquiries', requireAdmin, async (req, res, next) => {
     next(error);
   }
 });
+async function notifyRentalTeam(inquiryId) {
+  const { RESEND_API_KEY, RESEND_FROM_EMAIL, RESEND_TO_EMAIL } = process.env;
+  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !RESEND_TO_EMAIL) return;
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': `generator-enquiry/${inquiryId}`,
+    },
+    signal: AbortSignal.timeout(5000),
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [RESEND_TO_EMAIL],
+      subject: 'New generator enquiry',
+      text: 'A new enquiry is available in the Eco Genset Solution admin panel: https://admin.ecogensetsolution.com/',
+    }),
+  });
+  if (!response.ok) throw new Error(`Resend HTTP ${response.status}`);
+}
+
 app.post('/api/contact', async (req, res, next) => {
-  const { firstName, lastName, email, enquiryType, message, consent, company } = req.body ?? {};
-  if (company) return res.status(400).json({ error: 'Invalid submission.' });
-  if (!firstName?.trim() || !lastName?.trim() || !/^\S+@\S+\.\S+$/.test(email ?? '') || !message?.trim() || !consent) {
+  const { firstName, lastName, email, enquiryType, message, consent, enquiryWebsiteCheck } = req.body ?? {};
+  if (enquiryWebsiteCheck) return res.status(400).json({ error: 'Invalid submission.' });
+  const fields = [[firstName, 100], [lastName, 100], [email, 254], [message, 5000]];
+  if (fields.some(([value, limit]) => typeof value !== 'string' || !value.trim() || value.length > limit)
+    || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || consent !== true) {
     return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
   }
-  const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: enquiryType || 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
+  const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: typeof enquiryType === 'string' ? enquiryType.trim().slice(0, 100) || 'General enquiry' : 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
   try {
     await saveSubmission(inquiry);
   } catch (error) {
     return next(error);
+  }
+  try {
+    await notifyRentalTeam(inquiry.id);
+  } catch (error) {
+    console.error('Enquiry saved but email delivery failed.', error.message);
   }
   res.status(201).json({ message: 'Thanks — your enquiry has been received.' });
 });

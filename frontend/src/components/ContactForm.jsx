@@ -21,7 +21,7 @@ export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaul
     } catch (error) { setState({ loading: false, error: error.message === 'Failed to fetch' ? 'Could not reach the server. Start the backend and try again.' : error.message, success: '' }); }
   }
   return <form className="contact-form" onSubmit={submit}>
-    <input className="honeypot" name="company" tabIndex="-1" autoComplete="off" aria-hidden="true" />
+    <input type="hidden" name="enquiryWebsiteCheck" value="" />
     <div className="form-row"><label><span>First name <b>*</b></span><input name="firstName" autoComplete="given-name" required /></label><label><span>Last name <b>*</b></span><input name="lastName" autoComplete="family-name" required /></label></div>
     <label><span>Email address <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
     <label><span>{requireEnquiryType ? <>Product <b>*</b></> : 'Type of enquiry'}</span><select name="enquiryType" required={requireEnquiryType} value={enquiryType} defaultValue={enquiryType === undefined ? '' : undefined} onChange={(event) => onEnquiryTypeChange?.(event.target.value)}><option value="" disabled>{requireEnquiryType ? 'Select a product' : 'Select an enquiry'}</option>{enquiryOptions.map((option) => <option key={option}>{option}</option>)}</select></label>
