@@ -3,6 +3,7 @@ import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw
 import AdminPages from './AdminPages.jsx';
 import AdminBlog from './AdminBlog.jsx';
 import { fleetPhotoPath } from '../businessContact.js';
+import { pages } from '../pageContent.js';
 import './Admin.css';
 
 const onAdminDomain = window.location.hostname === 'admin.ecogensetsolution.com';
@@ -18,7 +19,7 @@ export default function Admin() {
   const [inquiries, setInquiries] = useState(null);
   const [missingEmailSettings, setMissingEmailSettings] = useState([]);
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState('pages');
+  const [tab, setTab] = useState('home');
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState('');
@@ -101,7 +102,7 @@ export default function Admin() {
       setInquiries(null);
       setMissingEmailSettings([]);
       setQuery('');
-      setTab('pages');
+      setTab('home');
     } catch {
       setError('Could not log out. Please try again.');
     } finally {
@@ -119,8 +120,12 @@ export default function Admin() {
     {inquiries === null ? <header className="admin-bar">{home}</header> : <aside className="admin-sidebar">
       {home}
       <nav className="admin-actions" aria-label="Admin sections">
-        <button type="button" aria-pressed={tab === 'pages'} onClick={() => setTab('pages')}><FileText size={18} aria-hidden="true" /> Pages</button>
-        <button type="button" aria-pressed={tab === 'blog'} onClick={() => setTab('blog')}><FileText size={18} aria-hidden="true" /> Blog</button>
+        {Object.entries(pages).map(([name, page]) => (
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+            <FileText size={18} aria-hidden="true" /> {page.label}
+          </button>
+        ))}
+        <button type="button" aria-pressed={tab === 'posts'} onClick={() => setTab('posts')}><FileText size={18} aria-hidden="true" /> Blog posts</button>
         <button type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}><Inbox size={18} aria-hidden="true" /> Enquiries</button>
       </nav>
       <button className="admin-logout" type="button" onClick={logout} disabled={loading}><LogOut size={18} aria-hidden="true" /> Log out</button>
@@ -141,7 +146,7 @@ export default function Admin() {
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
-    </section> : tab === 'pages' ? <AdminPages api={api} sessionError={error} /> : tab === 'blog' ? <AdminBlog api={api} /> : <section className="admin-inquiries">
+    </section> : pages[tab] ? <AdminPages key={tab} name={tab} api={api} sessionError={error} /> : tab === 'posts' ? <AdminBlog api={api} /> : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

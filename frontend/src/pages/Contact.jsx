@@ -9,33 +9,41 @@ const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIC
 const rentalOptions = ['Diesel Generator Rental', 'Electric Power Generators', 'Portable Generators', 'Solar Generators'];
 
 export default function Contact({ isGenset = false, isQuote = false }) {
-  const content = usePageContent('contact');
-  const [searchParams] = useSearchParams();
+  const contact = usePageContent('contact');
+  const content = usePageContent('quote', contact);
+  const [searchParams, setSearchParams] = useSearchParams();
   const product = searchParams.get('product');
   const photo = searchParams.get('photo');
   const selectedPhoto = isQuote && /^(?:[1-9]|[1-3][0-9]|4[0-7])$/.test(photo ?? '') ? Number(photo) : null;
   const selectedProduct = isQuote && rentalOptions.includes(product) ? product : selectedPhoto ? rentalOptions[0] : '';
+
+  function removePhoto() {
+    const params = new URLSearchParams(searchParams);
+    params.delete('photo');
+    setSearchParams(params, { replace: true, preventScrollReset: true });
+  }
   if (isGenset) return <main className={isQuote ? 'genset-contact genset-quote' : 'genset-contact'}>
     <div className="genset-content-layout genset-contact-intro">
-      <h1>{content.heading}</h1>
-      <p>{content.body}</p>
+      <h1>{isQuote ? content.heading : contact.heading}</h1>
+      <p>{isQuote ? content.body : contact.body}</p>
     </div>
     <section className="genset-content-layout genset-contact-grid">
       <aside className="genset-contact-details" aria-labelledby="genset-office-heading">
         <h2 id="genset-office-heading">Business details</h2>
         <dl>
           <div><dt><Phone size={17} aria-hidden="true" /> Rental enquiries</dt><dd>{rentalNumbers.map((number) => <a key={number} href={`tel:${number.replaceAll(' ', '')}`}>{number}</a>)}</dd></div>
-          {content.businessEmail && <div><dt><Mail size={17} aria-hidden="true" /> Email</dt><dd><a href={`mailto:${content.businessEmail}`}>{content.businessEmail}</a></dd></div>}
+          {contact.businessEmail && <div><dt><Mail size={17} aria-hidden="true" /> Email</dt><dd><a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a></dd></div>}
           <div><dt><MapPin size={17} aria-hidden="true" /> Office address</dt><dd><address>{officeAddress}</address><a className="genset-directions" href={directions} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a></dd></div>
         </dl>
       </aside>
       <section className="contact-form-panel genset-contact-form" aria-labelledby="genset-enquiry-heading">
-        <div className="contact-form-heading"><h2 id="genset-enquiry-heading">{content.subtitle}</h2></div>
+        <div className="contact-form-heading"><h2 id="genset-enquiry-heading">{isQuote ? content.subtitle : contact.subtitle}</h2></div>
         {selectedPhoto && <div className="quote-selected-photo">
           <img src={fleetPhotoPath(selectedPhoto)} alt={`Selected generator photo ${selectedPhoto}`} />
           <span>Selected generator · Photo {selectedPhoto}</span>
+          <button type="button" className="quote-remove-photo" onClick={removePhoto}>Remove photo</button>
         </div>}
-        <ContactForm key={selectedPhoto ?? selectedProduct} brand="Eco Genset Solution" enquiryOptions={rentalOptions}
+        <ContactForm brand="Eco Genset Solution" enquiryOptions={rentalOptions}
           initialEnquiryType={selectedProduct} fleetPhoto={selectedPhoto} />
       </section>
     </section>

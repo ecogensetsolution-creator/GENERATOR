@@ -789,6 +789,24 @@
     padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+.published-page-sections {
+    display: grid;
+    gap: 18px;
+    padding-block: clamp(28px, 5vw, 64px);
+    background: var(--paper);
+}
+
+.published-page-sections section {
+    padding: clamp(18px, 4vw, 36px);
+    border: 1px solid #dbe4d9;
+    border-radius: 14px;
+    background: white;
+    overflow-wrap: anywhere;
+}
+
+.published-page-sections h2 { margin: 0 0 10px; }
+.published-page-sections p { margin: 0; white-space: pre-wrap; }
+
 .genset-footer-inner {
     width: min(1112px, calc(100% - 48px));
     margin-inline: auto;

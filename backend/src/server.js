@@ -153,7 +153,7 @@ app.post('/api/admin/blog', requireAdmin, async (req, res, next) => {
   }
 });
 
-const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services']);
+const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services', 'quote', 'solutions', 'industries', 'projects', 'annandale', 'careers', 'news']);
 const contentPath = (name) => path.join(dataDir, `page-${name}.json`);
 
 app.get('/api/pages/:name', async (req, res, next) => {
@@ -176,12 +176,18 @@ app.get('/api/pages/:name', async (req, res, next) => {
 app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
   const { name } = req.params;
   if (!pageNames.has(name)) return res.sendStatus(404);
-  const { heading, subtitle, body } = req.body ?? {};
+  const { heading, subtitle, body, sections = [] } = req.body ?? {};
   const fields = [[heading, 100], [subtitle, 120], [body, 5000]];
   if (fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.length > max)) {
     return res.status(400).json({ error: 'Complete all fields within their character limits.' });
   }
   const content = { heading: heading.trim(), subtitle: subtitle.trim(), body: body.trim() };
+  if (!Array.isArray(sections) || sections.length > 12 || sections.some((section) =>
+    [[section?.heading, 120], [section?.body, 5000]].some(([value, limit]) =>
+      typeof value !== 'string' || !value.trim() || value.length > limit))) {
+    return res.status(400).json({ error: 'Complete the heading and text for each additional section.' });
+  }
+  content.sections = sections.map((section) => ({ heading: section.heading.trim(), body: section.body.trim() }));
   if (name === 'contact') {
     const { businessEmail = '' } = req.body;
     if (typeof businessEmail !== 'string' || businessEmail.length > 254
