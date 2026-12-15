@@ -24,6 +24,7 @@ export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaul
     <input type="hidden" name="enquiryWebsiteCheck" value="" />
     <div className="form-row"><label><span>First name <b>*</b></span><input name="firstName" autoComplete="given-name" required /></label><label><span>Last name <b>*</b></span><input name="lastName" autoComplete="family-name" required /></label></div>
     <label><span>Email address <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
+    <label><span>Phone number (optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label>
     <label><span>Type of enquiry</span><select name="enquiryType" defaultValue={initialEnquiryType}><option value="" disabled>Select an enquiry</option>{enquiryOptions.map((option) => <option key={option}>{option}</option>)}</select></label>
     <label><span>How can we help? <b>*</b></span><textarea name="message" rows="5" placeholder="Tell us a little about your project..." required /></label>
     <label className="consent"><input type="checkbox" name="consent" required /><span>I agree that {brand} can use my details to respond to this enquiry. <b>*</b></span></label>

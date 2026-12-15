@@ -264,7 +264,7 @@ async function notifyRentalTeam({ id, fleetPhoto }) {
 }
 
 app.post('/api/contact', async (req, res, next) => {
-  const { firstName, lastName, email, enquiryType, message, consent, enquiryWebsiteCheck, fleetPhoto } = req.body ?? {};
+  const { firstName, lastName, email, phone = '', enquiryType, message, consent, enquiryWebsiteCheck, fleetPhoto } = req.body ?? {};
   if (enquiryWebsiteCheck) return res.status(400).json({ error: 'Invalid submission.' });
   if (fleetPhoto !== undefined && (!Number.isInteger(fleetPhoto) || fleetPhoto < 1 || fleetPhoto > 47)) {
     return res.status(400).json({ error: 'The selected generator photo is unavailable.' });
@@ -275,6 +275,15 @@ app.post('/api/contact', async (req, res, next) => {
     return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
   }
   const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: typeof enquiryType === 'string' ? enquiryType.trim().slice(0, 100) || 'General enquiry' : 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
+  if (typeof phone !== 'string' || phone.length > 30) return res.status(400).json({ error: 'Enter a valid phone number.' });
+  const contactPhone = phone.trim();
+  if (contactPhone) {
+    const digits = contactPhone.replace(/\D/g, '');
+    if (!/^\+?[\d(). -]+$/.test(contactPhone) || digits.length < 7 || digits.length > 15) {
+      return res.status(400).json({ error: 'Enter a valid phone number.' });
+    }
+    inquiry.phone = contactPhone;
+  }
   if (fleetPhoto !== undefined) inquiry.fleetPhoto = fleetPhoto;
   try {
     await saveSubmission(inquiry);

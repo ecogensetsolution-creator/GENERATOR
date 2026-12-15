@@ -110,8 +110,8 @@ export default function Admin() {
   }
 
   const search = query.trim().toLowerCase();
-  const matches = inquiries?.filter(({ firstName, lastName, email, enquiryType, message }) =>
-    `${firstName} ${lastName} ${email} ${enquiryType} ${message}`.toLowerCase().includes(search));
+  const matches = inquiries?.filter(({ firstName, lastName, email, phone = '', enquiryType, message }) =>
+    `${firstName} ${lastName} ${email} ${phone} ${enquiryType} ${message}`.toLowerCase().includes(search));
 
   const home = <a href={onAdminDomain ? 'https://ecogensetsolution.com/' : '/'} className="admin-home"><ArrowLeft size={17} aria-hidden="true" /> Eco Genset Solution</a>;
 
@@ -153,13 +153,14 @@ export default function Admin() {
         <div className="admin-table-scroll" role="region" aria-label="Quote enquiries table" tabIndex={0}>
           <table className="admin-enquiry-table" aria-label="Quote enquiries">
             <thead><tr>
-              <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Product</th>
+              <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Product</th>
               <th scope="col">Message</th><th scope="col">Photo</th><th scope="col">Received</th>
             </tr></thead>
             <tbody>{matches.map((inquiry) => (
               <tr key={inquiry.id}>
                 <th scope="row">{inquiry.firstName} {inquiry.lastName}</th>
                 <td><a href={`mailto:${inquiry.email}`}>{inquiry.email}</a></td>
+                <td>{inquiry.phone ? <a href={`tel:${inquiry.phone.replace(/[^\d+]/g, '')}`}>{inquiry.phone}</a> : '—'}</td>
                 <td>{inquiry.enquiryType}</td>
                 <td className="admin-enquiry-message">{inquiry.message}</td>
                 <td>{inquiry.fleetPhoto ? (
