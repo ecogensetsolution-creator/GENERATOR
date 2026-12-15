@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
+import AdminBlog from './AdminBlog.jsx';
 import './Admin.css';
 
 const onAdminDomain = window.location.hostname === 'admin.ecogensetsolution.com';
@@ -112,6 +113,7 @@ export default function Admin() {
       {home}
       <nav className="admin-actions" aria-label="Admin sections">
         <button type="button" aria-pressed={tab === 'pages'} onClick={() => setTab('pages')}><FileText size={18} aria-hidden="true" /> Pages</button>
+        <button type="button" aria-pressed={tab === 'blog'} onClick={() => setTab('blog')}><FileText size={18} aria-hidden="true" /> Blog</button>
         <button type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}><Inbox size={18} aria-hidden="true" /> Enquiries</button>
       </nav>
       <button className="admin-logout" type="button" onClick={logout} disabled={loading}><LogOut size={18} aria-hidden="true" /> Log out</button>
@@ -132,7 +134,7 @@ export default function Admin() {
         {error && <p className="admin-error" role="alert">{error}</p>}
         <button className="admin-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
       </form>
-    </section> : tab === 'pages' ? <AdminPages api={api} sessionError={error} /> : <section className="admin-inquiries">
+    </section> : tab === 'pages' ? <AdminPages api={api} sessionError={error} /> : tab === 'blog' ? <AdminBlog api={api} /> : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

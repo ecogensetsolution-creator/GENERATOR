@@ -20,6 +20,7 @@ const inquiriesPath = path.join(dataDir, 'inquiries.jsonl');
 const mongoUri = process.env.MONGODB_URI;
 let submissions;
 let pages;
+let blogPosts;
 if (mongoUri) {
   try {
     const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
@@ -27,6 +28,7 @@ if (mongoUri) {
     await database.command({ ping: 1 });
     submissions = database.collection('submissions');
     pages = database.collection('pages');
+    blogPosts = database.collection('blogPosts');
     console.log('MongoDB connection verified.');
   } catch (error) {
     console.error(`MongoDB connection failed (${error.name}). Check MONGODB_URI and Atlas access.`);
@@ -112,6 +114,43 @@ function requireAdmin(req, res, next) {
 
 app.post('/api/admin/logout', requireAdmin, (_req, res) => {
   res.clearCookie(adminCookie, adminCookieOptions).sendStatus(204);
+});
+
+const blogPostsPath = path.join(dataDir, 'blog-posts.jsonl');
+
+app.get('/api/blog', async (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (blogPosts) {
+      const posts = await blogPosts.find({}, { projection: { _id: 0 } }).sort({ publishedAt: -1 }).toArray();
+      return res.json({ posts });
+    }
+    if (onVercel) return res.status(503).json({ error: 'Blog posts are temporarily unavailable.' });
+    const contents = await readFile(blogPostsPath, 'utf8').catch((error) => {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    });
+    res.json({ posts: contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)).reverse() });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/admin/blog', requireAdmin, async (req, res, next) => {
+  const { title, body } = req.body ?? {};
+  if ([[title, 120], [body, 10000]].some(([value, limit]) =>
+    typeof value !== 'string' || !value.trim() || value.length > limit)) {
+    return res.status(400).json({ error: 'Enter a title and article within the character limits.' });
+  }
+  const post = { id: crypto.randomUUID(), title: title.trim(), body: body.trim(), publishedAt: new Date().toISOString() };
+  try {
+    if (blogPosts) await blogPosts.insertOne({ ...post });
+    else if (onVercel) return res.status(503).json({ error: 'Blog publishing is temporarily unavailable.' });
+    else await appendFile(blogPostsPath, `${JSON.stringify(post)}\n`, 'utf8');
+    res.status(201).json(post);
+  } catch (error) {
+    next(error);
+  }
 });
 
 const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services']);
