@@ -20,17 +20,21 @@
 .admin-heading p { color: #52655b; margin: 0 0 15px; }
 .admin-search { display: flex; align-items: center; gap: 10px; max-width: 420px; margin: 12px 0 20px; }
 .admin-search input { width: 100%; border: 0; min-height: 44px; }
-.admin-results { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-.admin-results li, .admin-empty { background: white; border: 1px solid #dfe5dc; border-radius: 12px; }
-.admin-empty, .admin-details { padding: 18px; }
-.admin-results summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 15px 18px; cursor: pointer; }
-.admin-results summary > span { display: grid; gap: 4px; }
-.admin-results summary span span, .admin-results time { color: #52655b; font-size: 14px; }
-.admin-details { border-top: 1px solid #dfe5dc; overflow-wrap: anywhere; }
-.admin-details a { text-decoration: underline; }
-.admin-details p { white-space: pre-wrap; margin-bottom: 0; }
-.admin-fleet-photo { display: grid; gap: 8px; width: fit-content; margin-top: 16px; }
-.admin-fleet-photo img { width: min(240px, 100%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.admin-empty { padding: 18px; background: white; border: 1px solid #dfe5dc; border-radius: 12px; }
+.admin-table-scroll { overflow-x: auto; background: white; border: 1px solid #dfe5dc; border-radius: 12px; }
+.admin-table-scroll:focus-visible { outline: 2px solid #116b38; outline-offset: 3px; }
+.admin-enquiry-table { width: 100%; min-width: 820px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.admin-enquiry-table th,
+.admin-enquiry-table td { padding: 13px 12px; border-bottom: 1px solid #dfe5dc; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.admin-enquiry-table thead { background: #e7efe8; }
+.admin-enquiry-table thead th:nth-child(4) { width: 22%; }
+.admin-enquiry-table thead th:nth-child(5) { width: 86px; }
+.admin-enquiry-table tbody tr:last-child > * { border-bottom: 0; }
+.admin-enquiry-table tbody tr:nth-child(even) { background: #f7faf7; }
+.admin-enquiry-table a { color: #116b38; text-decoration: underline; }
+.admin-enquiry-message { white-space: pre-wrap; }
+.admin-fleet-photo { display: grid; gap: 4px; width: fit-content; }
+.admin-fleet-photo img { width: 60px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; }
 .admin-editor { max-width: 740px; margin-top: 20px; display: grid; gap: 12px; padding: 22px; border: 1px solid #dfe5dc; border-radius: 12px; background: white; }
 .admin-field { display: grid; gap: 6px; }
 .admin-editor input, .admin-editor textarea, .admin-editor select { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid #a9b8af; padding: 10px 12px; background: white; color: inherit; }

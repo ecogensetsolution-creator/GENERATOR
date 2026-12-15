@@ -149,19 +149,31 @@ export default function Admin() {
       {error && <p className="admin-error" role="alert">{error}</p>}
       {missingEmailSettings.length > 0 && <p className="admin-error" role="status">Email notifications are off. Missing settings: {missingEmailSettings.join(', ')}.</p>}
       <label className="admin-search"><Search size={18} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search enquiries" aria-label="Search enquiries" /></label>
-      {matches.length ? <ul className="admin-results">{matches.map((inquiry) => <li key={inquiry.id}>
-        <details>
-          <summary><span><strong>{inquiry.firstName} {inquiry.lastName}</strong><span>{inquiry.enquiryType}</span></span><time dateTime={inquiry.receivedAt}>{formatter.format(new Date(inquiry.receivedAt))}</time></summary>
-          <div className="admin-details">
-            <a href={`mailto:${inquiry.email}`}>{inquiry.email}</a>
-            <p>{inquiry.message}</p>
-            {inquiry.fleetPhoto && <a className="admin-fleet-photo" href={fleetPhotoPath(inquiry.fleetPhoto)} target="_blank" rel="noreferrer">
-              <img src={fleetPhotoPath(inquiry.fleetPhoto)} alt="" loading="lazy" />
-              View generator photo {inquiry.fleetPhoto}
-            </a>}
-          </div>
-        </details>
-      </li>)}</ul> : <div className="admin-empty">{search ? 'No enquiries match your search.' : 'No quote enquiries yet.'}</div>}
+      {matches.length ? (
+        <div className="admin-table-scroll" role="region" aria-label="Quote enquiries table" tabIndex={0}>
+          <table className="admin-enquiry-table" aria-label="Quote enquiries">
+            <thead><tr>
+              <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Product</th>
+              <th scope="col">Message</th><th scope="col">Photo</th><th scope="col">Received</th>
+            </tr></thead>
+            <tbody>{matches.map((inquiry) => (
+              <tr key={inquiry.id}>
+                <th scope="row">{inquiry.firstName} {inquiry.lastName}</th>
+                <td><a href={`mailto:${inquiry.email}`}>{inquiry.email}</a></td>
+                <td>{inquiry.enquiryType}</td>
+                <td className="admin-enquiry-message">{inquiry.message}</td>
+                <td>{inquiry.fleetPhoto ? (
+                  <a className="admin-fleet-photo" href={fleetPhotoPath(inquiry.fleetPhoto)} target="_blank" rel="noreferrer">
+                    <img src={fleetPhotoPath(inquiry.fleetPhoto)} alt="" loading="lazy" />
+                    Photo {inquiry.fleetPhoto}
+                  </a>
+                ) : '—'}</td>
+                <td><time dateTime={inquiry.receivedAt}>{formatter.format(new Date(inquiry.receivedAt))}</time></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : <div className="admin-empty">{search ? 'No enquiries match your search.' : 'No quote enquiries yet.'}</div>}
     </section>}
   </main>;
 }
