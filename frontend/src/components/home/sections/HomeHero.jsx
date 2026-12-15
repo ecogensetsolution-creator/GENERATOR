@@ -5,7 +5,7 @@ import './HomeHero.css';
 export default function HomeHero({ heading, subtitle }) {
   return (
     <section className="home-hero">
-      <img className="hero-bg" src="/images/generators/generator-26.jpg" alt="" fetchPriority="high" />
+      <img className="hero-bg" src="/images/generators/generator-27.jpg" alt="" fetchPriority="high" />
       <div className="hero-overlay" />
       <div className="hero-inner">
         <div className="hero-copy">
