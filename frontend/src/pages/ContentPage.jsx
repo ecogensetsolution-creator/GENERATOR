@@ -57,6 +57,36 @@ function Products({ content }) {
   </section>;
 }
 
+function AboutCompany({ content }) {
+  return (
+    <section className="section-wrap product-content genset-about" aria-labelledby="about-company-title">
+      <div className="genset-about-intro">
+        <div>
+          <h2 id="about-company-title">Generator rentals in Chandigarh</h2>
+          <p className="product-intro">{content.body}</p>
+          <Link className="button button-dark" to="/generator-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <img src="/images/generators/generator-27.jpg" alt="Eco Genset rental generators at an event site" width="1600" height="1200" loading="lazy" />
+      </div>
+      <div className="product-grid genset-about-grid">
+        <article className="product-card">
+          <h2>10–500 kVA diesel rentals</h2>
+          <p>Discuss the capacity you need for your equipment and expected load.</p>
+        </article>
+        <article className="product-card">
+          <h2>Power for work and events</h2>
+          <p>Ask about temporary power for construction, industrial work, corporate events and productions.</p>
+        </article>
+        <article className="product-card">
+          <h2>Other power options</h2>
+          <p>Explore electric, portable and solar generator options for your site.</p>
+          <Link to="/services">View services <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </article>
+      </div>
+    </section>
+  );
+}
+
 export default function ContentPage({ name }) {
   const content = usePageContent(name);
   return <main className="contact-page">
@@ -65,7 +95,7 @@ export default function ContentPage({ name }) {
       <h1>{content.heading}<br /><em>{content.subtitle}</em></h1>
       {name === 'services' && <a className="button button-lime" href="#product-enquiry">Request a quote <ArrowUpRight size={16} /></a>}
     </div></section>
-    {name === 'services' ? <Products content={content} /> : <section className="contact-layout section-wrap genset-content-layout">
+    {name === 'services' ? <Products content={content} /> : name === 'about' ? <AboutCompany content={content} /> : <section className="contact-layout section-wrap genset-content-layout">
       <div className="contact-form-panel" style={{ whiteSpace: 'pre-wrap' }}>{content.body}</div>
       <aside className="contact-sidebar">
         <Link className="button button-dark" to="/contact">Get a quote <ArrowUpRight size={16} /></Link>

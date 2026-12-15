@@ -28,7 +28,23 @@
 }
 
 .product-intro { margin: 0; color: #41564c; white-space: pre-wrap; }
+
+.genset-about-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 5vw, 60px);
+    padding: clamp(20px, 4vw, 42px);
+    background: #e9f1e6;
+    border-radius: 20px;
+}
+
+.genset-about-intro h2 { margin: 0 0 14px; font: 700 clamp(26px, 4vw, 42px)/1.1 Manrope, sans-serif; }
+.genset-about-intro p { line-height: 1.65; }
+.genset-about-intro .button { margin-top: 20px; }
+.genset-about-intro img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.genset-about-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .product-card {
     display: flex;
@@ -85,6 +101,7 @@
 }
 
 @media (max-width: 760px) {
+    .genset-about-intro, .genset-about-grid { grid-template-columns: minmax(0, 1fr); }
     .product-content, .genset-content-layout { width: calc(100% - 44px); }
     .genset-content-hero::after { inset: 0; background-image: linear-gradient(90deg, #0b3025eb, #0b302580), var(--hero-photo); }
     .genset-content-hero h1 { font-size: clamp(34px, 8vw, 48px); }
