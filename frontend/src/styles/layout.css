@@ -945,3 +945,7 @@
     .button.whatsapp-button { width: 48px; padding: 0; }
     .whatsapp-button span { display: none; }
 }
+:root {
+    --content-panel-width: 1200px;
+    --content-panel-gutter: clamp(20px, 5vw, 68px);
+}

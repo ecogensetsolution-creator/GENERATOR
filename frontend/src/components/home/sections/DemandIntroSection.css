@@ -1,5 +1,5 @@
 .power-intro {
-  padding: 0 clamp(20px, 5vw, 68px) clamp(35px, 6vw, 78px);
+  padding: 0 var(--content-panel-gutter) clamp(35px, 6vw, 78px);
   background: #edf5ef;
 }
 
@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: clamp(24px, 6vw, 76px);
   align-items: center;
-  max-width: 1200px;
+  max-width: var(--content-panel-width);
   margin-inline: auto;
   padding: clamp(20px, 3vw, 40px);
   border: 1px solid #cbdcd1;

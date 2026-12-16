@@ -64,7 +64,7 @@ export function BlogArticlePage() {
   const { id } = useParams();
   const result = useArticles(id);
   const post = result?.data;
-  return <main className="blog-reading-page section-wrap">
+  return <main className="blog-reading-page">
     <Link className="blog-back-link" to="/blog"><ArrowLeft size={18} aria-hidden="true" /> All articles</Link>
     {!result && <p role="status">Loading article…</p>}
     {result?.error && <h1>Article temporarily unavailable</h1>}

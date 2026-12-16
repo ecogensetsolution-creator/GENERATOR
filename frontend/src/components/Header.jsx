@@ -8,7 +8,7 @@ const moreLinks = [['About Exergy3', '/about'], ['Careers', '/careers'], ['Conta
 export default function Header({ isGenset = false, solid = false, layout, menu }) {
   const { pathname } = useLocation();
   const currentPath = pathname.toLowerCase().replace(/\/$/, '') || '/';
-  const activeGensetPath = currentPath === '/generator-quote' ? '/contact' : currentPath;
+  const activeGensetPath = currentPath.startsWith('/blog/') ? '/blog' : currentPath === '/generator-quote' ? '/contact' : currentPath;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Header({ isGenset = false, solid = false, layout, menu }
       if (isGenset) {
         const active = url === activeGensetPath;
         return <Link key={url} to={url} onClick={() => setOpen(false)} className={`${baseClass}${active ? ' active' : ''}`}
-          aria-current={active ? 'page' : undefined}>{label}{inMenu && <ArrowUpRight size={15} />}</Link>;
+          aria-current={active ? (currentPath === url ? 'page' : 'location') : undefined}>{label}{inMenu && <ArrowUpRight size={15} />}</Link>;
       }
       return <NavLink key={url} to={url} end={url === '/'} onClick={() => setOpen(false)}
         className={({ isActive }) => `${baseClass}${isActive ? ' active' : ''}`}>{label}{inMenu && <ArrowUpRight size={15} />}</NavLink>;
