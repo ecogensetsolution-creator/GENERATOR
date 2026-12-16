@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw, Search } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, PanelBottom, PanelTop, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
 import { fleetPhotoPath } from '../businessContact.js';
 import { pages, usePageContent } from '../pageContent.js';
@@ -123,13 +123,19 @@ export default function Admin() {
     {inquiries === null ? <header className="admin-bar">{home}</header> : <aside className="admin-sidebar">
       {home}
       <nav className="admin-actions" aria-label="Admin sections">
-        {siteMenu.map(([name]) => (
-          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
-            <FileText size={18} aria-hidden="true" /> {headerLayout[name]}
-          </button>
-        ))}
-        <button type="button" aria-pressed={tab === 'header'} onClick={() => setTab('header')}>Header</button>
-        <button type="button" aria-pressed={tab === 'footer'} onClick={() => setTab('footer')}>Footer</button>
+        <div className="admin-nav-group" role="group" aria-labelledby="admin-pages-nav-label">
+          <span id="admin-pages-nav-label">Website pages</span>
+          {siteMenu.map(([name]) => (
+            <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+              <FileText size={18} aria-hidden="true" /> {headerLayout[name]}
+            </button>
+          ))}
+        </div>
+        <div className="admin-nav-group admin-layout-nav" role="group" aria-labelledby="admin-layout-nav-label">
+          <span id="admin-layout-nav-label">Site layout</span>
+          <button type="button" aria-pressed={tab === 'header'} onClick={() => setTab('header')}><PanelTop size={18} aria-hidden="true" /> Header</button>
+          <button type="button" aria-pressed={tab === 'footer'} onClick={() => setTab('footer')}><PanelBottom size={18} aria-hidden="true" /> Footer</button>
+        </div>
         <button type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}><Inbox size={18} aria-hidden="true" /> Enquiries</button>
       </nav>
       <button className="admin-logout" type="button" onClick={logout} disabled={loading}><LogOut size={18} aria-hidden="true" /> Log out</button>

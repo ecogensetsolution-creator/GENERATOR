@@ -184,7 +184,7 @@ export default function AdminBlog({ api }) {
         </button>
         {editing && <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => loadEditor()}>Cancel edit</button>}
       </form>
-      <section className="admin-blog-published" aria-label="Published posts">
+      <section id="admin-published-posts" className="admin-blog-published" aria-label="Published posts">
         <h3>Published posts</h3>
         {deleteError && <p className="admin-error" role="alert">{deleteError}</p>}
         {deleteStatus && <p role="status">{deleteStatus}</p>}

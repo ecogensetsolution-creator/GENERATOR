@@ -16,7 +16,10 @@
 .admin-primary { margin-top: 8px; border-color: #092f26; background: #092f26; color: white; }
 .admin-error { color: #a52d22; margin: 5px 0; }
 .admin-inquiries { min-width: 0; margin: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 48px); }
-.admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-heading-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-dashboard .admin-heading h1 { font-size: clamp(30px, 4.5vw, 46px); letter-spacing: -.045em; }
+.admin-dashboard .admin-editor { box-shadow: 0 3px 12px #142d2010; }
 .admin-heading p { color: #52655b; margin: 0 0 15px; }
 .admin-search { display: flex; align-items: center; gap: 10px; max-width: 420px; margin: 12px 0 20px; }
 .admin-search input { width: 100%; border: 0; min-height: 44px; }
@@ -71,6 +74,10 @@
 .admin-sidebar .admin-home { padding-inline: 8px; }
 .admin-sidebar { max-height: 100dvh; overflow-y: auto; }
 .admin-actions { display: grid; gap: 6px; }
+.admin-nav-group { display: grid; gap: 6px; }
+.admin-layout-nav { margin-block: 6px; padding-block: 10px; border-block: 1px solid #ffffff29; }
+.admin-nav-group > span { padding-inline: 12px; color: #c6d9d0; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.admin-sidebar button svg { flex-shrink: 0; }
 .admin-sidebar button { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-weight: 700; text-align: left; }
 .admin-sidebar button:hover { background: #17453a; }
 .admin-sidebar button:focus-visible { outline: 2px solid #d9f778; outline-offset: 2px; }
@@ -82,6 +89,9 @@
   .admin-sidebar { position: static; min-height: 0; max-height: none; flex-flow: row wrap; align-items: center; gap: 8px; padding: 12px; }
   .admin-sidebar .admin-home { flex-basis: 100%; padding-block: 6px; }
   .admin-actions { display: flex; flex-wrap: wrap; }
+  .admin-nav-group { display: flex; flex-wrap: wrap; align-items: center; flex-basis: 100%; }
+  .admin-nav-group > span { flex-basis: 100%; }
+  .admin-layout-nav { margin-block: 0; padding-block: 4px; }
   .admin-sidebar .admin-logout { margin: 0 0 0 auto; }
   .admin-dashboard .admin-inquiries { margin: 28px 16px; }
 }

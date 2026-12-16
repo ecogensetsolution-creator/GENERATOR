@@ -131,7 +131,13 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
   </section>;
 
   return <section className="admin-inquiries">
-    <div className="admin-heading"><h1>{pages[name].label}</h1><a className="admin-secondary" href={publicOrigin + pages[name].url} target="_blank" rel="noreferrer">View page</a></div>
+    <div className="admin-heading">
+      <h1>{pages[name].label}</h1>
+      <div className="admin-heading-links">
+        {name === 'blog' && <a className="admin-secondary" href="#admin-published-posts">Manage posts</a>}
+        <a className="admin-secondary" href={publicOrigin + pages[name].url} target="_blank" rel="noreferrer">View page</a>
+      </div>
+    </div>
     {name === 'contact' && <button type="button" className="admin-secondary" onClick={() => onPageSelect('quote')}>Edit Generator Quote</button>}
     <form className="admin-editor" onSubmit={save}>
       {draft && fields.map(([key, label, limit]) => {
