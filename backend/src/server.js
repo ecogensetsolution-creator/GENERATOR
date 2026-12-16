@@ -188,6 +188,16 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
     return res.status(400).json({ error: 'Complete the heading and text for each additional section.' });
   }
   content.sections = sections.map((section) => ({ heading: section.heading.trim(), body: section.body.trim() }));
+  if (name === 'services') {
+    const { heroPhoto, galleryPhotos } = req.body;
+    const isFleetPhoto = (number) => Number.isInteger(number) && number >= 1 && number <= 47;
+    if ((heroPhoto !== undefined && !isFleetPhoto(heroPhoto))
+      || (galleryPhotos !== undefined && (!Array.isArray(galleryPhotos) || galleryPhotos.length > 47 || !galleryPhotos.every(isFleetPhoto)))) {
+      return res.status(400).json({ error: 'Choose images from the Services photo library.' });
+    }
+    if (heroPhoto !== undefined) content.heroPhoto = heroPhoto;
+    if (galleryPhotos !== undefined) content.galleryPhotos = [...new Set(galleryPhotos)];
+  }
   if (name === 'contact') {
     const { businessEmail = '' } = req.body;
     if (typeof businessEmail !== 'string' || businessEmail.length > 254

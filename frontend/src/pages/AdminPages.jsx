@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { pages } from '../pageContent.js';
+import { defaultServicesHeroPhoto, fleetPhotoPath, fleetPhotos } from '../businessContact.js';
 
 const fields = [['heading', 'Heading', 100], ['subtitle', 'Subtitle', 120], ['body', 'Page text', 5000]];
 
@@ -10,6 +11,15 @@ export default function AdminPages({ name, api, sessionError }) {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const activePhotos = draft?.galleryPhotos ?? fleetPhotos;
+  const heroPhoto = draft?.heroPhoto ?? defaultServicesHeroPhoto;
+
+  function togglePhoto(number, visible) {
+    const next = new Set(activePhotos);
+    if (visible) next.add(number);
+    else next.delete(number);
+    setDraft({ ...draft, galleryPhotos: fleetPhotos.filter((photo) => next.has(photo)) });
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,6 +86,23 @@ export default function AdminPages({ name, api, sessionError }) {
         <input id="edit-business-email" type="email" maxLength={254} value={draft.businessEmail ?? ''}
           disabled={saving} onChange={(event) => setDraft({ ...draft, businessEmail: event.target.value })} />
       </div>}
+      {draft && name === 'services' && <fieldset className="admin-page-sections" disabled={saving}>
+        <legend>Services images</legend>
+        <label className="admin-field">Banner image
+          <select value={heroPhoto} onChange={(event) => setDraft({ ...draft, heroPhoto: Number(event.target.value) })}>
+            {fleetPhotos.map((number) => <option key={number} value={number}>Photo {number}</option>)}
+          </select>
+        </label>
+        <img className="admin-gallery-banner" src={fleetPhotoPath(heroPhoto)} alt={`Services banner preview, photo ${heroPhoto}`} />
+        <p>Gallery photos ({activePhotos.length} selected)</p>
+        <div className="admin-gallery-options">
+          {fleetPhotos.map((number) => <label key={number}>
+            <img src={fleetPhotoPath(number)} alt="" loading="lazy" />
+            <span><input type="checkbox" checked={activePhotos.includes(number)}
+              onChange={(event) => togglePhoto(number, event.target.checked)} /> Photo {number}</span>
+          </label>)}
+        </div>
+      </fieldset>}
       {draft && <fieldset className="admin-page-sections" disabled={saving}>
         <legend>Additional page sections</legend>
         {draft.sections.map((section, index) => <div key={index} className="admin-page-section">

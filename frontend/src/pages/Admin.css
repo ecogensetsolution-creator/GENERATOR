@@ -43,6 +43,11 @@
 .admin-page-sections legend { padding-inline: 6px; font-weight: 700; }
 .admin-page-section { display: grid; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #dfe5dc; }
 .admin-page-sections button { justify-self: start; }
+.admin-gallery-banner { width: min(100%, 320px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.admin-gallery-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; max-height: 420px; overflow-y: auto; }
+.admin-gallery-options label { display: grid; gap: 5px; padding: 6px; border: 1px solid #dfe5dc; border-radius: 8px; cursor: pointer; }
+.admin-gallery-options img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; }
+.admin-editor .admin-gallery-options input { width: auto; min-height: 0; }
 .admin-dashboard { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
 .admin-sidebar { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; gap: 28px; padding: 26px 18px 18px; background: #092f26; color: white; }
 .admin-sidebar .admin-home { padding-inline: 8px; }

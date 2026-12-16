@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Factory, PlugZap, Sun, Truck } from 'lucide-react';
 import { pageApi, usePageContent } from '../pageContent.js';
-import { fleetPhotoPath } from '../businessContact.js';
+import { fleetPhotoPath, fleetPhotos as defaultFleetPhotos } from '../businessContact.js';
 import './Contact.css';
 import './Products.css';
 
@@ -13,14 +13,10 @@ const services = [
   ['Solar Generators', 'Ask about solar generator options for your equipment and site.', Sun],
 ];
 
-const featuredPhotos = [26, 44, 34, 5, 23, 21];
-const additionalPhotos = Array.from({ length: 47 }, (_, index) => index + 1)
-  .filter((number) => !featuredPhotos.includes(number));
-const fleetPhotos = [...featuredPhotos, ...additionalPhotos];
 const photoBatchSize = 9;
 
-function FleetPhotos() {
-  const [visibleCount, setVisibleCount] = useState(featuredPhotos.length);
+function FleetPhotos({ fleetPhotos }) {
+  const [visibleCount, setVisibleCount] = useState(6);
   const morePhotos = useRef(null);
 
   useEffect(() => {
@@ -37,7 +33,7 @@ function FleetPhotos() {
     }, { rootMargin: '600px 0px' });
     observer.observe(morePhotos.current);
     return () => observer.disconnect();
-  }, [visibleCount]);
+  }, [visibleCount, fleetPhotos.length]);
 
   return (
     <>
@@ -57,6 +53,7 @@ function FleetPhotos() {
 }
 
 function Products({ content }) {
+  const fleetPhotos = content.galleryPhotos ?? defaultFleetPhotos;
   return <section className="section-wrap product-content fleet-services">
     <p className="product-intro">{content.body}</p>
     <div className="product-grid">
@@ -67,10 +64,10 @@ function Products({ content }) {
         <Link to={`/generator-quote?product=${encodeURIComponent(title)}`} aria-label={`Enquire about ${title}`}>Enquire <ArrowUpRight size={16} /></Link>
       </article>)}
     </div>
-    <section className="product-photos" aria-labelledby="fleet-photos">
+    {fleetPhotos.length > 0 && <section className="product-photos" aria-labelledby="fleet-photos">
       <h2 id="fleet-photos">Generator fleet photos</h2>
-      <FleetPhotos />
-    </section>
+      <FleetPhotos fleetPhotos={fleetPhotos} />
+    </section>}
   </section>;
 }
 
@@ -168,8 +165,11 @@ function GeneratorBlog({ content }) {
 
 export default function ContentPage({ name }) {
   const content = usePageContent(name);
+  const heroStyle = name === 'services' && content.heroPhoto
+    ? { '--hero-photo': `url("${fleetPhotoPath(content.heroPhoto)}")` }
+    : undefined;
   return <main className="contact-page">
-    <section className={`contact-hero genset-content-hero genset-hero-${name}`}><div className="contact-hero-inner">
+    <section className={`contact-hero genset-content-hero genset-hero-${name}`} style={heroStyle}><div className="contact-hero-inner">
       <span className="eyebrow eyebrow-light">ECO GENSET SOLUTION</span>
       <h1>{content.heading}<br /><em>{content.subtitle}</em></h1>
       {name === 'services' && <Link className="button button-lime" to="/generator-quote">Request a quote <ArrowUpRight size={16} /></Link>}
