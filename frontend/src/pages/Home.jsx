@@ -8,18 +8,20 @@ import CollaboratorsSection from '../components/home/sections/CollaboratorsSecti
 import NewsSection from '../components/home/sections/NewsSection.jsx';
 import MissionSection from '../components/home/sections/MissionSection.jsx';
 import { usePageContent } from '../pageContent.js';
+import { homeSectionContent } from '../homeContent.js';
 
 export default function Home() {
   const content = usePageContent('home');
+  const section = (name) => homeSectionContent(name, content.homeSections);
   return <main className="home-page">
-    <HomeHero heading={content.heading} subtitle={content.subtitle} />
-    <EnergyWasteSection />
-    <DemandIntroSection body={content.body} />
-    <ProcessStepsSection />
-    <WhyExergySection />
-    <CaseStudySection />
-    <CollaboratorsSection />
-    <NewsSection />
-    <MissionSection />
+    <HomeHero heading={content.heading} subtitle={content.subtitle} section={section('hero')} />
+    <EnergyWasteSection section={section('rentals')} />
+    <DemandIntroSection body={content.body} section={section('intro')} />
+    <ProcessStepsSection section={section('steps')} />
+    <WhyExergySection section={section('options')} />
+    <CaseStudySection section={section('featured')} />
+    <CollaboratorsSection section={section('applications')} />
+    <NewsSection section={section('events')} />
+    <MissionSection section={section('mission')} />
   </main>;
 }

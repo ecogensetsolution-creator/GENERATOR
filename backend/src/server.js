@@ -6,6 +6,9 @@ import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/prom
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { homeSections } from '../../frontend/src/homeContent.js';
+import { contactFields } from '../../frontend/src/contactContent.js';
+import { layoutFields } from '../../frontend/src/siteLayout.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -153,7 +156,7 @@ app.post('/api/admin/blog', requireAdmin, async (req, res, next) => {
   }
 });
 
-const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services', 'quote', 'solutions', 'industries', 'projects', 'annandale', 'careers', 'news']);
+const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services', 'quote', 'solutions', 'industries', 'projects', 'annandale', 'careers', 'news', 'header', 'footer']);
 const contentPath = (name) => path.join(dataDir, `page-${name}.json`);
 
 app.get('/api/pages/:name', async (req, res, next) => {
@@ -176,6 +179,31 @@ app.get('/api/pages/:name', async (req, res, next) => {
 app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
   const { name } = req.params;
   if (!pageNames.has(name)) return res.sendStatus(404);
+  if (Object.hasOwn(layoutFields, name)) {
+    const { layout } = req.body ?? {};
+    if (!layout || typeof layout !== 'object' || Array.isArray(layout)) {
+      return res.status(400).json({ error: 'Enter the layout settings.' });
+    }
+    const values = {};
+    for (const key of Object.keys(layoutFields[name])) {
+      const value = layout[key];
+      const limit = key === 'logo' || key === 'creditUrl' ? 500 : 160;
+      if (typeof value !== 'string' || !value.trim() || value.length > limit) {
+        return res.status(400).json({ error: 'Complete the layout settings within the character limits.' });
+      }
+      values[key] = value.trim();
+    }
+    const httpsUrl = (value) => URL.canParse(value) && new URL(value).protocol === 'https:';
+    if (!/^\/images\/[\w./-]+$/.test(values.logo) && !httpsUrl(values.logo)) {
+      return res.status(400).json({ error: 'Use a site image path or an HTTPS logo URL.' });
+    }
+    if (name === 'footer' && (!httpsUrl(values.creditUrl)
+      || !/^\+?[\d(). -]+$/.test(values.phone)
+      || !/^\d{7,15}$/.test(values.phone.replace(/\D/g, '')))) {
+      return res.status(400).json({ error: 'Enter a valid footer phone number and HTTPS designer website.' });
+    }
+    return savePageContent(name, { layout: values }, res, next);
+  }
   const { heading, subtitle, body, sections = [] } = req.body ?? {};
   const fields = [[heading, 100], [subtitle, 120], [body, 5000]];
   if (fields.some(([value, max]) => typeof value !== 'string' || !value.trim() || value.length > max)) {
@@ -188,6 +216,29 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
     return res.status(400).json({ error: 'Complete the heading and text for each additional section.' });
   }
   content.sections = sections.map((section) => ({ heading: section.heading.trim(), body: section.body.trim() }));
+  if (name === 'home' && req.body.homeSections !== undefined) {
+    const updates = req.body.homeSections;
+    const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+    if (!isObject(updates)) return res.status(400).json({ error: 'Invalid homepage sections.' });
+    content.homeSections = {};
+    for (const [sectionId, fields] of Object.entries(updates)) {
+      if (!Object.hasOwn(homeSections, sectionId) || !isObject(fields)) {
+        return res.status(400).json({ error: 'Choose an existing homepage section.' });
+      }
+      const defaults = homeSections[sectionId][1];
+      const values = {};
+      for (const [field, value] of Object.entries(fields)) {
+        if (!Object.hasOwn(defaults, field)
+          || (typeof defaults[field] === 'number'
+            ? !Number.isInteger(value) || value < 1 || value > 47
+            : typeof value !== 'string' || !value.trim() || value.length > 1000)) {
+          return res.status(400).json({ error: 'Enter valid text or select a photo from the fleet library.' });
+        }
+        values[field] = typeof value === 'string' ? value.trim() : value;
+      }
+      content.homeSections[sectionId] = values;
+    }
+  }
   if (name === 'services') {
     const { heroPhoto, galleryPhotos } = req.body;
     const isFleetPhoto = (number) => Number.isInteger(number) && number >= 1 && number <= 47;
@@ -205,7 +256,40 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
       return res.status(400).json({ error: 'Enter a valid business email address.' });
     }
     content.businessEmail = businessEmail.trim();
+    const { contactDetails } = req.body;
+    if (contactDetails !== undefined) {
+      if (!contactDetails || typeof contactDetails !== 'object' || Array.isArray(contactDetails)) {
+        return res.status(400).json({ error: 'Invalid Contact Us settings.' });
+      }
+      content.contactDetails = {};
+      for (const [key, value] of Object.entries(contactDetails)) {
+        if (!Object.hasOwn(contactFields, key) || typeof value !== 'string' || value.length > 1000) {
+          return res.status(400).json({ error: 'Enter valid Contact Us details.' });
+        }
+        const cleaned = value.trim();
+        if (key === 'phonePrimary' || key === 'phoneSecondary') {
+          const digits = cleaned.replace(/\D/g, '');
+          if (value.length > 30 || (cleaned && (!/^\+?[\d(). -]+$/.test(cleaned) || digits.length < 7 || digits.length > 15))) {
+            return res.status(400).json({ error: 'Enter a valid rental phone number.' });
+          }
+        } else if (key === 'enquiryOptions') {
+          const options = cleaned.split(/\r?\n/).map((option) => option.trim()).filter(Boolean);
+          if (!options.length || options.some((option) => option.length > 100)) {
+            return res.status(400).json({ error: 'Enter at least one enquiry option, up to 100 characters per line.' });
+          }
+          content.contactDetails[key] = [...new Set(options)].join('\n');
+          continue;
+        } else if (!cleaned && key !== 'officeAddress') {
+          return res.status(400).json({ error: 'Complete the Contact Us labels and form text.' });
+        }
+        content.contactDetails[key] = cleaned;
+      }
+    }
   }
+  return savePageContent(name, content, res, next);
+});
+
+async function savePageContent(name, content, res, next) {
   const destination = contentPath(name);
   const temporary = `${destination}.${crypto.randomUUID()}.tmp`;
   try {
@@ -221,7 +305,7 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
     await rm(temporary, { force: true }).catch(() => {});
     next(error);
   }
-});
+}
 
 const resendVariables = ['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'RESEND_TO_EMAIL'];
 const missingResendVariables = () => resendVariables.filter((key) => !process.env[key]?.trim());

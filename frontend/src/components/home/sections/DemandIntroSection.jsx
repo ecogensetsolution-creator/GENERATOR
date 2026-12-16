@@ -1,17 +1,18 @@
+import { fleetPhotoPath } from '../../../businessContact.js';
 import './DemandIntroSection.css';
 
-export default function DemandIntroSection({ body }) {
+export default function DemandIntroSection({ body, section }) {
   return (
     <section className="power-intro" aria-labelledby="power-intro-title">
       <div className="power-intro-inner">
         <div className="power-intro-copy">
-          <h2 id="power-intro-title">Find the right power for your site.</h2>
+          <h2 id="power-intro-title">{section.heading}</h2>
           <p>{body}</p>
-          <p>Ask about electric, portable and solar generator options.</p>
+          <p>{section.note}</p>
         </div>
         <img
           className="power-intro-image"
-          src="/images/generators/generator-12.jpg"
+          src={fleetPhotoPath(section.photo)}
           alt="Trailer-mounted diesel generator at a site"
           loading="lazy"
           decoding="async"

@@ -323,7 +323,7 @@
 .genset-contact-details dl > div { padding: 16px 0; border-top: 1px solid #dbe3d9; }
 .genset-contact-details dt { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .genset-contact-details dd { display: grid; gap: 4px; margin: 7px 0 0 25px; line-height: 1.55; overflow-wrap: anywhere; }
-.genset-contact-details address { font-style: normal; max-width: 250px; }
+.genset-contact-details address { font-style: normal; max-width: 250px; white-space: pre-line; }
 .genset-contact-details a { color: #245e39; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
 .genset-contact-details .genset-directions { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 14px; }
 .genset-contact-form { padding: clamp(20px, 4vw, 34px); border: 1px solid #dbe3d9; border-radius: 12px; box-shadow: none; }

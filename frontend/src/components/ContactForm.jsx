@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
+import { defaultContactDetails } from '../contactContent.js';
 
 const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const defaultOptions = ['Industrial heat solution', 'Partnership', 'Investment', 'Media', 'General enquiry'];
 
-export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, initialEnquiryType = '', fleetPhoto = null }) {
+export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, initialEnquiryType = '', fleetPhoto = null, labels = defaultContactDetails }) {
   const [state, setState] = useState({ loading: false, error: '', success: '' });
   async function submit(event) {
     event.preventDefault(); setState({ loading: true, error: '', success: '' });
@@ -22,13 +23,13 @@ export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaul
   }
   return <form className="contact-form" onSubmit={submit}>
     <input type="hidden" name="enquiryWebsiteCheck" value="" />
-    <div className="form-row"><label><span>First name <b>*</b></span><input name="firstName" autoComplete="given-name" required /></label><label><span>Last name <b>*</b></span><input name="lastName" autoComplete="family-name" required /></label></div>
-    <label><span>Email address <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
-    <label><span>Phone number (optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label>
-    <label><span>Type of enquiry</span><select name="enquiryType" defaultValue={initialEnquiryType}><option value="" disabled>Select an enquiry</option>{enquiryOptions.map((option) => <option key={option}>{option}</option>)}</select></label>
-    <label><span>How can we help? <b>*</b></span><textarea name="message" rows="5" placeholder="Tell us a little about your project..." required /></label>
-    <label className="consent"><input type="checkbox" name="consent" required /><span>I agree that {brand} can use my details to respond to this enquiry. <b>*</b></span></label>
+    <div className="form-row"><label><span>{labels.firstNameLabel} <b>*</b></span><input name="firstName" autoComplete="given-name" required /></label><label><span>{labels.lastNameLabel} <b>*</b></span><input name="lastName" autoComplete="family-name" required /></label></div>
+    <label><span>{labels.formEmailLabel} <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
+    <label><span>{labels.formPhoneLabel}</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label>
+    <label><span>{labels.enquiryLabel}</span><select name="enquiryType" defaultValue={initialEnquiryType}><option value="" disabled>{labels.enquiryPlaceholder}</option>{enquiryOptions.map((option) => <option key={option}>{option}</option>)}</select></label>
+    <label><span>{labels.messageLabel} <b>*</b></span><textarea name="message" rows="5" placeholder={labels.messagePlaceholder} required /></label>
+    <label className="consent"><input type="checkbox" name="consent" required /><span>{labels === defaultContactDetails ? `I agree that ${brand} can use my details to respond to this enquiry.` : labels.consentLabel} <b>*</b></span></label>
     {state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{state.success && <p className="form-message form-success" role="status">{state.success}</p>}
-    <button type="submit" className="button button-dark" disabled={state.loading}>{state.loading ? <><LoaderCircle className="spin" size={17} /> Sending…</> : <>Send enquiry <ArrowUpRight size={17} /></>}</button>
+    <button type="submit" className="button button-dark" disabled={state.loading}>{state.loading ? <><LoaderCircle className="spin" size={17} /> Sending…</> : <>{labels.submitLabel} <ArrowUpRight size={17} /></>}</button>
   </form>;
 }

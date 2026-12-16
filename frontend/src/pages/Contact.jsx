@@ -3,19 +3,22 @@ import { useSearchParams } from 'react-router-dom';
 import ContactForm from '../components/ContactForm.jsx';
 import './Contact.css';
 import { usePageContent } from '../pageContent.js';
-import { fleetPhotoPath, rentalNumbers } from '../businessContact.js';
-const officeAddress = '0330/H, Railway Station Road, near Government School, Daria, Chandigarh 160101';
-const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Eco Genset Solution, ${officeAddress}`)}`;
-const rentalOptions = ['Diesel Generator Rental', 'Electric Power Generators', 'Portable Generators', 'Solar Generators'];
+import { fleetPhotoPath } from '../businessContact.js';
+import { defaultContactDetails, rentalOptions } from '../contactContent.js';
 
 export default function Contact({ isGenset = false, isQuote = false }) {
   const contact = usePageContent('contact');
+  const details = { ...defaultContactDetails, ...contact.contactDetails };
+  const phones = [...new Set([details.phonePrimary, details.phoneSecondary].filter(Boolean))];
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(details.officeAddress)}`;
   const content = usePageContent('quote', contact);
   const [searchParams, setSearchParams] = useSearchParams();
   const product = searchParams.get('product');
   const photo = searchParams.get('photo');
   const selectedPhoto = isQuote && /^(?:[1-9]|[1-3][0-9]|4[0-7])$/.test(photo ?? '') ? Number(photo) : null;
-  const selectedProduct = isQuote && rentalOptions.includes(product) ? product : selectedPhoto ? rentalOptions[0] : '';
+  const options = details.enquiryOptions.split('\n').map((option) => option.trim()).filter(Boolean);
+  const selectedProduct = isQuote && [...rentalOptions, ...options].includes(product) ? product : selectedPhoto ? rentalOptions[0] : '';
+  const enquiryOptions = [...new Set([...options, ...(selectedProduct ? [selectedProduct] : [])])];
 
   function removePhoto() {
     const params = new URLSearchParams(searchParams);
@@ -29,11 +32,11 @@ export default function Contact({ isGenset = false, isQuote = false }) {
     </div>
     <section className="genset-content-layout genset-contact-grid">
       <aside className="genset-contact-details" aria-labelledby="genset-office-heading">
-        <h2 id="genset-office-heading">Business details</h2>
+        <h2 id="genset-office-heading">{details.detailsHeading}</h2>
         <dl>
-          <div><dt><Phone size={17} aria-hidden="true" /> Rental enquiries</dt><dd>{rentalNumbers.map((number) => <a key={number} href={`tel:${number.replaceAll(' ', '')}`}>{number}</a>)}</dd></div>
-          {contact.businessEmail && <div><dt><Mail size={17} aria-hidden="true" /> Email</dt><dd><a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a></dd></div>}
-          <div><dt><MapPin size={17} aria-hidden="true" /> Office address</dt><dd><address>{officeAddress}</address><a className="genset-directions" href={directions} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a></dd></div>
+          {phones.length > 0 && <div><dt><Phone size={17} aria-hidden="true" /> {details.rentalLabel}</dt><dd>{phones.map((number) => <a key={number} href={`tel:${number.replace(/[^\d+]/g, '')}`}>{number}</a>)}</dd></div>}
+          {contact.businessEmail && <div><dt><Mail size={17} aria-hidden="true" /> {details.emailLabel}</dt><dd><a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a></dd></div>}
+          {details.officeAddress && <div><dt><MapPin size={17} aria-hidden="true" /> {details.addressLabel}</dt><dd><address>{details.officeAddress}</address><a className="genset-directions" href={directions} target="_blank" rel="noreferrer">{details.directionsLabel} <ArrowUpRight size={15} /></a></dd></div>}
         </dl>
       </aside>
       <section className="contact-form-panel genset-contact-form" aria-labelledby="genset-enquiry-heading">
@@ -43,7 +46,7 @@ export default function Contact({ isGenset = false, isQuote = false }) {
           <span>Selected generator · Photo {selectedPhoto}</span>
           <button type="button" className="quote-remove-photo" onClick={removePhoto}>Remove photo</button>
         </div>}
-        <ContactForm brand="Eco Genset Solution" enquiryOptions={rentalOptions}
+        <ContactForm brand="Eco Genset Solution" labels={details} enquiryOptions={enquiryOptions}
           initialEnquiryType={selectedProduct} fleetPhoto={selectedPhoto} />
       </section>
     </section>

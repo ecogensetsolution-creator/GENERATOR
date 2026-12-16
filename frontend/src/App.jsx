@@ -14,6 +14,7 @@ import News from './pages/News.jsx';
 import Admin from './pages/Admin.jsx';
 import ContentPage from './pages/ContentPage.jsx';
 import { pages, usePageContent } from './pageContent.js';
+import { layoutContent, siteMenu } from './siteLayout.js';
 import './styles/layout.css';
 
 const rentalMessage = 'Hi, I’d like to rent a generator. Could you please share the available options and pricing?';
@@ -34,10 +35,17 @@ export default function App() {
   const { pathname } = useLocation();
   if (window.location.hostname === 'admin.ecogensetsolution.com') return <Admin />;
   if (/^\/admin\/?$/i.test(pathname)) return <Admin />;
+  return <PublicSite pathname={pathname} />;
+}
+
+function PublicSite({ pathname }) {
+  const header = layoutContent('header', usePageContent('header').layout);
+  const footer = layoutContent('footer', usePageContent('footer').layout);
+  const menu = siteMenu.map(([key, , path]) => [header[key], path]);
   const pagePath = pathname.replace(/\/$/, '') || '/';
   const pageName = Object.keys(pages).find((name) => pages[name].url === pagePath);
   const isGenset = ['/', '/about', '/blog', '/contact', '/generator-quote', '/services'].includes(pathname.replace(/\/$/, '') || '/');
-  return <><PageMotion /><Header isGenset={isGenset} solid={/^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
+  return <><PageMotion /><Header isGenset={isGenset} layout={header} menu={menu} solid={/^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
     <Route path="/" element={<Home />} />
     <Route path="/about" element={<ContentPage name="about" />} />
     <Route path="/blog" element={<ContentPage name="blog" />} />
@@ -51,7 +59,7 @@ export default function App() {
     <Route path="/contact" element={<Contact isGenset />} />
     <Route path="/news" element={<News />} />
     <Route path="*" element={<NotFound />} />
-  </Routes>{pageName && <PublishedSections name={pageName} />}<Footer isGenset={isGenset} />
+  </Routes>{pageName && <PublishedSections name={pageName} />}<Footer isGenset={isGenset} layout={footer} menu={menu} />
     {isGenset && <a className="button whatsapp-button" href={`https://wa.me/${rentalNumbers[0].replace(/\D/g, '')}?text=${encodeURIComponent(rentalMessage)}`}
       target="_blank" rel="noopener noreferrer" aria-label={`Chat on WhatsApp at ${rentalNumbers[0]}`}>
       <MessageCircle size={23} aria-hidden="true" /><span>WhatsApp</span>
