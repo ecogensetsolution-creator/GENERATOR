@@ -1,5 +1,8 @@
 import { rentalNumbers } from './businessContact.js';
 
+export const logoMaxBytes = 256 * 1024;
+export const logoImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
+
 export const siteMenu = [
   ['home', 'Home', '/'],
   ['about', 'About Us', '/about'],

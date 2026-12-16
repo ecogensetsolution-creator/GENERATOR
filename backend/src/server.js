@@ -7,8 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { homeSections } from '../../frontend/src/homeContent.js';
+import { aboutLinks, aboutSections } from '../../frontend/src/aboutContent.js';
 import { contactFields } from '../../frontend/src/contactContent.js';
-import { layoutFields } from '../../frontend/src/siteLayout.js';
+import { layoutFields, logoMaxBytes } from '../../frontend/src/siteLayout.js';
+import { blogPhotoMaxBytes } from '../../frontend/src/blogContent.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -121,35 +123,57 @@ app.post('/api/admin/logout', requireAdmin, (_req, res) => {
 
 const blogPostsPath = path.join(dataDir, 'blog-posts.jsonl');
 
-app.get('/api/blog', async (_req, res, next) => {
+async function localBlogPosts() {
+  const contents = await readFile(blogPostsPath, 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return '';
+    throw error;
+  });
+  return contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)).reverse();
+}
+
+app.get('/api/blog', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (req.query.photo !== undefined) {
+      const id = req.query.photo;
+      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) return res.sendStatus(404);
+      const post = blogPosts
+        ? await blogPosts.findOne({ id }, { projection: { photo: 1 } })
+        : !onVercel && (await localBlogPosts()).find((entry) => entry.id === id);
+      if (!post?.photo) return res.sendStatus(404);
+      const [metadata, encoded] = post.photo.split(',');
+      res.set('Cache-Control', 'public, max-age=86400');
+      return res.type(metadata.slice(5, -7)).send(Buffer.from(encoded, 'base64'));
+    }
     if (blogPosts) {
-      const posts = await blogPosts.find({}, { projection: { _id: 0 } }).sort({ publishedAt: -1 }).toArray();
+      const posts = await blogPosts.find({}, { projection: { _id: 0, photo: 0 } }).sort({ publishedAt: -1 }).toArray();
       return res.json({ posts });
     }
     if (onVercel) return res.status(503).json({ error: 'Blog posts are temporarily unavailable.' });
-    const contents = await readFile(blogPostsPath, 'utf8').catch((error) => {
-      if (error.code === 'ENOENT') return '';
-      throw error;
-    });
-    res.json({ posts: contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)).reverse() });
+    const posts = await localBlogPosts();
+    res.json({ posts: posts.map(({ photo, ...post }) => post) });
   } catch (error) {
     next(error);
   }
 });
 
 app.post('/api/admin/blog', requireAdmin, async (req, res, next) => {
-  const { title, body } = req.body ?? {};
+  const { title, body, formatted = false, photo = '', photoAlt = '' } = req.body ?? {};
   if ([[title, 120], [body, 10000]].some(([value, limit]) =>
     typeof value !== 'string' || !value.trim() || value.length > limit)) {
     return res.status(400).json({ error: 'Enter a title and article within the character limits.' });
   }
-  const post = { id: crypto.randomUUID(), title: title.trim(), body: body.trim(), publishedAt: new Date().toISOString() };
+  if (typeof formatted !== 'boolean' || (photo !== '' && (!validRasterImage(photo, blogPhotoMaxBytes)
+    || typeof photoAlt !== 'string' || !photoAlt.trim() || photoAlt.length > 160))) {
+    return res.status(400).json({ error: 'Choose a valid photo up to 640 KB and enter its description.' });
+  }
+  const post = { id: crypto.randomUUID(), title: title.trim(), body: body.trim(), formatted, publishedAt: new Date().toISOString() };
+  if (photo) post.photoAlt = photoAlt.trim();
+  const record = photo ? { ...post, photo } : post;
   try {
-    if (blogPosts) await blogPosts.insertOne({ ...post });
+    if (blogPosts) await blogPosts.insertOne({ ...record });
     else if (onVercel) return res.status(503).json({ error: 'Blog publishing is temporarily unavailable.' });
-    else await appendFile(blogPostsPath, `${JSON.stringify(post)}\n`, 'utf8');
+    else await appendFile(blogPostsPath, `${JSON.stringify(record)}\n`, 'utf8');
     res.status(201).json(post);
   } catch (error) {
     next(error);
@@ -176,6 +200,18 @@ app.get('/api/pages/:name', async (req, res, next) => {
   }
 });
 
+function validRasterImage(value, maxBytes) {
+  if (typeof value !== 'string' || value.length > 4 * Math.ceil(maxBytes / 3) + 32) return false;
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) return false;
+  const [, type, encoded] = match;
+  const bytes = Buffer.from(encoded, 'base64');
+  if (bytes.length > maxBytes || bytes.toString('base64') !== encoded) return false;
+  if (type === 'png') return bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a';
+  if (type === 'jpeg') return bytes.subarray(0, 3).toString('hex') === 'ffd8ff';
+  return bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+}
+
 app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
   const { name } = req.params;
   if (!pageNames.has(name)) return res.sendStatus(404);
@@ -197,6 +233,11 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
     if (!/^\/images\/[\w./-]+$/.test(values.logo) && !httpsUrl(values.logo)) {
       return res.status(400).json({ error: 'Use a site image path or an HTTPS logo URL.' });
     }
+    const { logoImage = '' } = layout;
+    if (logoImage !== '' && !validRasterImage(logoImage, logoMaxBytes)) {
+      return res.status(400).json({ error: 'Upload a valid PNG, JPG or WebP logo up to 256 KB.' });
+    }
+    if (logoImage) values.logoImage = logoImage;
     if (name === 'footer' && (!httpsUrl(values.creditUrl)
       || !/^\+?[\d(). -]+$/.test(values.phone)
       || !/^\d{7,15}$/.test(values.phone.replace(/\D/g, '')))) {
@@ -216,16 +257,18 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
     return res.status(400).json({ error: 'Complete the heading and text for each additional section.' });
   }
   content.sections = sections.map((section) => ({ heading: section.heading.trim(), body: section.body.trim() }));
-  if (name === 'home' && req.body.homeSections !== undefined) {
-    const updates = req.body.homeSections;
+  const sectionSettings = name === 'about' ? aboutSections : homeSections;
+  const settingsKey = name === 'about' ? 'aboutSections' : 'homeSections';
+  if ((name === 'home' || name === 'about') && req.body[settingsKey] !== undefined) {
+    const updates = req.body[settingsKey];
     const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
-    if (!isObject(updates)) return res.status(400).json({ error: 'Invalid homepage sections.' });
-    content.homeSections = {};
+    if (!isObject(updates)) return res.status(400).json({ error: 'Invalid page sections.' });
+    content[settingsKey] = {};
     for (const [sectionId, fields] of Object.entries(updates)) {
-      if (!Object.hasOwn(homeSections, sectionId) || !isObject(fields)) {
-        return res.status(400).json({ error: 'Choose an existing homepage section.' });
+      if (!Object.hasOwn(sectionSettings, sectionId) || !isObject(fields)) {
+        return res.status(400).json({ error: 'Choose an existing page section.' });
       }
-      const defaults = homeSections[sectionId][1];
+      const defaults = sectionSettings[sectionId][1];
       const values = {};
       for (const [field, value] of Object.entries(fields)) {
         if (!Object.hasOwn(defaults, field)
@@ -234,9 +277,12 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
             : typeof value !== 'string' || !value.trim() || value.length > 1000)) {
           return res.status(400).json({ error: 'Enter valid text or select a photo from the fleet library.' });
         }
+        if (name === 'about' && field === 'buttonLink' && !Object.hasOwn(aboutLinks, value)) {
+          return res.status(400).json({ error: 'Choose a button destination from the list.' });
+        }
         values[field] = typeof value === 'string' ? value.trim() : value;
       }
-      content.homeSections[sectionId] = values;
+      content[settingsKey][sectionId] = values;
     }
   }
   if (name === 'services') {

@@ -32,7 +32,7 @@ export default function Header({ isGenset = false, solid = false, layout, menu }
   }
 
   return <header className={`site-header image-header${isGenset ? ' genset-header' : ''}${currentPath === '/' ? ' home-header' : ''}${scrolled || solid ? ' is-scrolled' : ''}`}><div className="header-inner">
-    <Link to="/" className="brand image-brand" aria-label={isGenset ? layout.logoLabel : 'Exergy3 home'}><span className="brand-word">{isGenset ? <img className="genset-logo" src={layout.logo} alt="" width="130" height="54" /> : <>EXERGY<span>3</span></>}</span></Link>
+    <Link to="/" className="brand image-brand" aria-label={isGenset ? layout.logoLabel : 'Exergy3 home'}><span className="brand-word">{isGenset ? <img className="genset-logo" src={layout.logoImage || layout.logo} alt="" width="130" height="54" /> : <>EXERGY<span>3</span></>}</span></Link>
     <nav className="main-nav" aria-label="Main navigation">
       {renderLinks()}
     </nav>

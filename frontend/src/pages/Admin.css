@@ -15,7 +15,7 @@
 .admin-primary, .admin-secondary { border: 1px solid #a9b8af; border-radius: 8px; padding: 10px 15px; font-weight: 700; background: white; color: #12251e; }
 .admin-primary { margin-top: 8px; border-color: #092f26; background: #092f26; color: white; }
 .admin-error { color: #a52d22; margin: 5px 0; }
-.admin-inquiries { width: min(calc(100% - 36px), 1060px); margin: 48px auto; }
+.admin-inquiries { min-width: 0; margin: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 48px); }
 .admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .admin-heading p { color: #52655b; margin: 0 0 15px; }
 .admin-search { display: flex; align-items: center; gap: 10px; max-width: 420px; margin: 12px 0 20px; }
@@ -35,7 +35,7 @@
 .admin-enquiry-message { white-space: pre-wrap; }
 .admin-fleet-photo { display: grid; gap: 4px; width: fit-content; }
 .admin-fleet-photo img { width: 60px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; }
-.admin-editor { max-width: 740px; margin-top: 20px; display: grid; gap: 12px; padding: 22px; border: 1px solid #dfe5dc; border-radius: 12px; background: white; }
+.admin-editor { margin-top: 20px; display: grid; gap: 12px; padding: clamp(14px, 2vw, 22px); border: 1px solid #dfe5dc; border-radius: 12px; background: white; }
 .admin-field { display: grid; gap: 6px; }
 .admin-editor input, .admin-editor textarea, .admin-editor select { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid #a9b8af; padding: 10px 12px; background: white; color: inherit; }
 .admin-editor textarea { min-height: 160px; resize: vertical; }
@@ -43,7 +43,7 @@
 .admin-page-sections legend { padding-inline: 6px; font-weight: 700; }
 .admin-home-section summary { cursor: pointer; font-weight: 700; }
 .admin-blog-embedded { margin-top: 32px; }
-.admin-blog-published { max-width: 740px; margin-top: 22px; }
+.admin-blog-published { margin-top: 22px; }
 .admin-blog-published details { margin-bottom: 10px; padding: 12px 16px; border: 1px solid #dfe5dc; border-radius: 8px; background: white; overflow-wrap: anywhere; }
 .admin-blog-published summary { cursor: pointer; font-weight: 700; }
 .admin-blog-published details p { white-space: pre-wrap; }
@@ -65,7 +65,6 @@
 .admin-sidebar button:focus-visible { outline: 2px solid #d9f778; outline-offset: 2px; }
 .admin-actions [aria-pressed="true"] { background: #d9f778; color: #12251e; }
 .admin-sidebar .admin-logout { margin-top: auto; }
-.admin-dashboard .admin-inquiries { width: min(calc(100% - 48px), 1060px); }
 
 @media (max-width: 700px) {
   .admin-dashboard { grid-template-columns: minmax(0, 1fr); }
@@ -73,5 +72,32 @@
   .admin-sidebar .admin-home { flex-basis: 100%; padding-block: 6px; }
   .admin-actions { display: flex; flex-wrap: wrap; }
   .admin-sidebar .admin-logout { margin: 0 0 0 auto; }
-  .admin-dashboard .admin-inquiries { width: calc(100% - 36px); margin-block: 28px; }
+  .admin-dashboard .admin-inquiries { margin: 28px 16px; }
+}
+.admin-logo-preview {
+    display: block;
+    width: 170px;
+    max-width: 100%;
+    height: 76px;
+    margin: 0 0 12px;
+    object-fit: contain;
+    object-position: left center;
+}
+.admin-blog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.admin-blog-toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-blog-toolbar input[type="color"] {
+    width: 44px;
+    height: 36px;
+    padding: 2px;
 }

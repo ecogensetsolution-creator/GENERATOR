@@ -27,7 +27,8 @@
     padding-block: clamp(32px, 5vw, 62px) clamp(56px, 7vw, 94px);
 }
 
-.fleet-services.section-wrap { width: min(1440px, calc(100% - 48px)); max-width: none; }
+.fleet-services.section-wrap,
+.genset-about.section-wrap { width: min(1440px, calc(100% - 48px)); max-width: none; }
 
 .product-intro { margin: 0; color: #41564c; white-space: pre-wrap; }
 
@@ -80,6 +81,8 @@
 .generator-blog-posts details { padding: 18px 22px; border: 1px solid #dbe4d9; border-radius: 14px; background: #fff; }
 .generator-blog-posts summary { cursor: pointer; font: 700 19px/1.4 Manrope, sans-serif; overflow-wrap: anywhere; }
 .generator-blog-posts p { margin: 14px 0 0; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.blog-article-photo { display: block; max-width: 100%; max-height: 480px; margin-top: 14px; border-radius: 10px; object-fit: contain; }
+.blog-article-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .generator-blog-checklist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .generator-blog-checklist li { border-top: 3px solid #a4c539; }
 .generator-blog-checklist h3 { margin: 0 0 8px; font: 700 19px/1.25 Manrope, sans-serif; }
@@ -107,7 +110,8 @@
 }
 
 @media (max-width: 470px) {
-    .fleet-services.section-wrap { width: calc(100% - 32px); }
+    .fleet-services.section-wrap,
+    .genset-about.section-wrap { width: calc(100% - 32px); }
     .product-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .product-grid { grid-template-columns: 1fr; gap: 12px; }
 }

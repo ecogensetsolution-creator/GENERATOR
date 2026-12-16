@@ -6,7 +6,7 @@ export default function Footer({ isGenset = false, layout, menu }) {
     <div className="genset-footer-inner">
       <div className="genset-footer-main">
         <div className="genset-footer-brand">
-          <Link to="/" className="genset-footer-logo"><img className="genset-logo" src={layout.logo} alt={`${layout.copyright} home`} width="150" height="62" /></Link>
+          <Link to="/" className="genset-footer-logo"><img className="genset-logo" src={layout.logoImage || layout.logo} alt={`${layout.copyright} home`} width="150" height="62" /></Link>
           <p>{layout.description}</p>
           <p>{layout.location}</p>
         </div>

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { pages } from '../pageContent.js';
 import AdminBlog from './AdminBlog.jsx';
 import { contactFields, defaultContactDetails } from '../contactContent.js';
-import { layoutContent, layoutFields } from '../siteLayout.js';
-import { homeSectionContent, homeSections } from '../homeContent.js';
+import { layoutContent, layoutFields, logoImageTypes, logoMaxBytes } from '../siteLayout.js';
+import { homeSections } from '../homeContent.js';
+import { aboutLinks, aboutSections } from '../aboutContent.js';
 import { defaultServicesHeroPhoto, fleetPhotoPath, fleetPhotos } from '../businessContact.js';
 
 const fields = [['heading', 'Heading', 100], ['subtitle', 'Subtitle', 120], ['body', 'Page text', 5000]];
@@ -16,6 +17,7 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [readingLogo, setReadingLogo] = useState(false);
   const activePhotos = draft?.galleryPhotos ?? fleetPhotos;
   const heroPhoto = draft?.heroPhoto ?? defaultServicesHeroPhoto;
 
@@ -51,8 +53,30 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
     }));
   }
 
+  function selectLogo(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setStatus('');
+    if (!logoImageTypes.includes(file.type) || !file.size || file.size > logoMaxBytes) {
+      setError('Choose a PNG, JPG or WebP logo up to 256 KB.');
+      return;
+    }
+
+    setError('');
+    setReadingLogo(true);
+    const reader = new FileReader();
+    reader.onload = () => setDraft((current) => ({
+      layout: { ...current.layout, logoImage: reader.result },
+    }));
+    reader.onerror = () => setError('Could not read the logo file. Select it again.');
+    reader.onloadend = () => setReadingLogo(false);
+    reader.readAsDataURL(file);
+  }
+
   async function save(event) {
     event.preventDefault();
+    if (readingLogo) return;
     setSaving(true);
     setStatus('');
     setError('');
@@ -83,8 +107,18 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
   if (isLayout) return <section className="admin-inquiries">
     <div className="admin-heading"><h1>{name === 'header' ? 'Header' : 'Footer'}</h1><a className="admin-secondary" href={publicOrigin + '/'} target="_blank" rel="noreferrer">View site</a></div>
     <form className="admin-editor" onSubmit={save}>
+      {draft && <fieldset className="admin-page-sections" disabled={saving || readingLogo}>
+        <legend>{name === 'header' ? 'Header logo' : 'Footer logo'}</legend>
+        <img className="admin-logo-preview" src={draft.layout.logoImage || draft.layout.logo} alt="Logo preview" />
+        <label className="admin-field">Upload a logo
+          <input type="file" accept={logoImageTypes.join(',')} onChange={selectLogo} />
+        </label>
+        <small>PNG, JPG or WebP up to 256 KB.</small>
+        {draft.layout.logoImage && <button className="admin-secondary" type="button"
+          onClick={() => setDraft((current) => ({ layout: { ...current.layout, logoImage: '' } }))}>Use logo URL instead</button>}
+      </fieldset>}
       {draft && Object.entries(layoutFields[name]).map(([key, [label]]) => (
-        <label className="admin-field" key={key}>{label}
+        <label className="admin-field" key={key}>{key === 'logo' && draft.layout.logoImage ? 'Fallback logo image URL' : label}
           <input required type={key === 'phone' ? 'tel' : 'text'} maxLength={key === 'logo' || key === 'creditUrl' ? 500 : 160}
             value={draft.layout[key]} disabled={saving}
             onChange={(event) => setDraft({ layout: { ...draft.layout, [key]: event.target.value } })} />
@@ -92,7 +126,7 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
       ))}
       {(error || sessionError) && <p className="admin-error" role="alert">{error || sessionError}</p>}
       {status && <p role="status">{status}</p>}
-      <button className="admin-primary" disabled={!draft || saving}>{saving ? 'Publishing…' : 'Publish changes'}</button>
+      <button className="admin-primary" disabled={!draft || saving || readingLogo}>{saving ? 'Publishing…' : 'Publish changes'}</button>
     </form>
   </section>;
 
@@ -124,8 +158,9 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
           </label>;
         })}
       </fieldset>}
-      {draft && name === 'home' && Object.entries(homeSections).map(([sectionId, [title, defaults]]) => {
-        const values = homeSectionContent(sectionId, draft.homeSections);
+      {draft && (name === 'home' || name === 'about') && Object.entries(name === 'home' ? homeSections : aboutSections).map(([sectionId, [title, defaults]]) => {
+        const settingsKey = name === 'home' ? 'homeSections' : 'aboutSections';
+        const values = { ...defaults, ...draft[settingsKey]?.[sectionId] };
         return <details className="admin-page-sections admin-home-section" key={sectionId}>
           <summary>{title}</summary>
           <div className="admin-page-section">
@@ -135,9 +170,9 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
               const label = field.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
               const update = (value) => setDraft((current) => ({
                 ...current,
-                homeSections: {
-                  ...current.homeSections,
-                  [sectionId]: { ...current.homeSections?.[sectionId], [field]: value },
+                [settingsKey]: {
+                  ...current[settingsKey],
+                  [sectionId]: { ...current[settingsKey]?.[sectionId], [field]: value },
                 },
               }));
               return <label className="admin-field" key={field}>
@@ -147,7 +182,11 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
                     {fleetPhotos.map((number) => <option key={number} value={number}>Photo {number}</option>)}
                   </select>
                   <img className="admin-gallery-banner" src={fleetPhotoPath(values[field])} alt="Selected photo preview" loading="lazy" />
-                </> : <Field required maxLength={1000} value={values[field]} disabled={saving} onChange={(event) => update(event.target.value)} />}
+                </> : name === 'about' && field === 'buttonLink' ? (
+                  <select value={values[field]} disabled={saving} onChange={(event) => update(event.target.value)}>
+                    {Object.entries(aboutLinks).map(([path, title]) => <option key={path} value={path}>{title}</option>)}
+                  </select>
+                ) : <Field required maxLength={1000} value={values[field]} disabled={saving} onChange={(event) => update(event.target.value)} />}
               </label>;
             })}
           </div>

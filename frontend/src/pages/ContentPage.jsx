@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Factory, PlugZap, Sun, Truck } from 'lucide-react';
 import { pageApi, usePageContent } from '../pageContent.js';
 import { fleetPhotoPath, fleetPhotos as defaultFleetPhotos } from '../businessContact.js';
+import { aboutSections } from '../aboutContent.js';
+import BlogArticle from '../components/BlogArticle.jsx';
 import './Contact.css';
 import './Products.css';
 
@@ -71,31 +73,31 @@ function Products({ content }) {
   </section>;
 }
 
+function aboutSection(content, section) {
+  return { ...aboutSections[section][1], ...content.aboutSections?.[section] };
+}
+
 function AboutCompany({ content }) {
+  const intro = aboutSection(content, 'introduction');
   return (
     <section className="section-wrap product-content genset-about" aria-labelledby="about-company-title">
       <div className="genset-about-intro">
         <div>
-          <h2 id="about-company-title">Generator rentals in Chandigarh</h2>
+          <h2 id="about-company-title">{intro.heading}</h2>
           <p className="product-intro">{content.body}</p>
-          <Link className="button button-dark" to="/generator-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className="button button-dark" to={intro.buttonLink}>{intro.buttonLabel} <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <img src="/images/generators/generator-27.jpg" alt="Eco Genset rental generators at an event site" width="1600" height="1200" loading="lazy" />
+        <img src={fleetPhotoPath(intro.photo)} alt={intro.imageAltText} width="1600" height="1200" loading="lazy" />
       </div>
       <div className="product-grid genset-about-grid">
-        <article className="product-card">
-          <h2>10–500 kVA diesel rentals</h2>
-          <p>Discuss the capacity you need for your equipment and expected load.</p>
-        </article>
-        <article className="product-card">
-          <h2>Power for work and events</h2>
-          <p>Ask about temporary power for construction, industrial work, corporate events and productions.</p>
-        </article>
-        <article className="product-card">
-          <h2>Other power options</h2>
-          <p>Explore electric, portable and solar generator options for your site.</p>
-          <Link to="/services">View services <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </article>
+        {['rentals', 'projects', 'options'].map((section) => {
+          const card = aboutSection(content, section);
+          return <article className="product-card" key={section}>
+            <h2>{card.heading}</h2>
+            <p>{card.description}</p>
+            {card.buttonLink && <Link to={card.buttonLink}>{card.buttonLabel} <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+          </article>;
+        })}
       </div>
     </section>
   );
@@ -137,7 +139,7 @@ function GeneratorBlog({ content }) {
             {posts.map((post) => (
               <details key={post.id}>
                 <summary>{post.title}</summary>
-                <p>{post.body}</p>
+                <BlogArticle {...post} photoUrl={post.photoAlt ? `${pageApi}/api/blog?photo=${post.id}` : undefined} />
               </details>
             ))}
           </div>
@@ -165,12 +167,14 @@ function GeneratorBlog({ content }) {
 
 export default function ContentPage({ name }) {
   const content = usePageContent(name);
-  const heroStyle = name === 'services' && content.heroPhoto
-    ? { '--hero-photo': `url("${fleetPhotoPath(content.heroPhoto)}")` }
+  const aboutBanner = name === 'about' ? aboutSection(content, 'banner') : undefined;
+  const heroPhoto = aboutBanner?.photo ?? (name === 'services' ? content.heroPhoto : undefined);
+  const heroStyle = heroPhoto
+    ? { '--hero-photo': `url("${fleetPhotoPath(heroPhoto)}")` }
     : undefined;
   return <main className="contact-page">
     <section className={`contact-hero genset-content-hero genset-hero-${name}`} style={heroStyle}><div className="contact-hero-inner">
-      <span className="eyebrow eyebrow-light">ECO GENSET SOLUTION</span>
+      <span className="eyebrow eyebrow-light">{aboutBanner?.eyebrow ?? 'ECO GENSET SOLUTION'}</span>
       <h1>{content.heading}<br /><em>{content.subtitle}</em></h1>
       {name === 'services' && <Link className="button button-lime" to="/generator-quote">Request a quote <ArrowUpRight size={16} /></Link>}
     </div></section>
