@@ -13,6 +13,7 @@ import Contact from './pages/Contact.jsx';
 import News from './pages/News.jsx';
 import Admin from './pages/Admin.jsx';
 import ContentPage from './pages/ContentPage.jsx';
+import { BlogArticlePage } from './pages/BlogArticles.jsx';
 import { pages, usePageContent } from './pageContent.js';
 import { layoutContent, siteMenu } from './siteLayout.js';
 import './styles/layout.css';
@@ -44,11 +45,13 @@ function PublicSite({ pathname }) {
   const menu = siteMenu.map(([key, , path]) => [header[key], path]);
   const pagePath = pathname.replace(/\/$/, '') || '/';
   const pageName = Object.keys(pages).find((name) => pages[name].url === pagePath);
-  const isGenset = ['/', '/about', '/blog', '/contact', '/generator-quote', '/services'].includes(pathname.replace(/\/$/, '') || '/');
-  return <><PageMotion /><Header isGenset={isGenset} layout={header} menu={menu} solid={/^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
+  const isBlogArticle = /^\/blog\/[^/]+$/i.test(pagePath);
+  const isGenset = isBlogArticle || ['/', '/about', '/blog', '/contact', '/generator-quote', '/services'].includes(pagePath);
+  return <><PageMotion /><Header isGenset={isGenset} layout={header} menu={menu} solid={isBlogArticle || /^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
     <Route path="/" element={<Home />} />
     <Route path="/about" element={<ContentPage name="about" />} />
     <Route path="/blog" element={<ContentPage name="blog" />} />
+    <Route path="/blog/:id" element={<BlogArticlePage />} />
     <Route path="/services" element={<ContentPage name="services" />} />
     <Route path="/generator-quote" element={<Contact isGenset isQuote />} />
     <Route path="/solutions" element={<Solutions />} />

@@ -9,6 +9,10 @@
     {
       "source": "/projects/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blog/:id",
+      "destination": "/index.html"
     }
   ]
 }

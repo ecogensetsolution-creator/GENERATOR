@@ -128,12 +128,24 @@ async function localBlogPosts() {
     if (error.code === 'ENOENT') return '';
     throw error;
   });
-  return contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)).reverse();
+  const revisions = contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
+  return [...new Map(revisions.map((post) => [post.id, post])).values()].reverse();
 }
 
 app.get('/api/blog', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   try {
+    if (req.query.post !== undefined) {
+      const id = req.query.post;
+      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) return res.sendStatus(404);
+      if (!blogPosts && onVercel) return res.status(503).json({ error: 'Blog posts are temporarily unavailable.' });
+      const record = blogPosts
+        ? await blogPosts.findOne({ id }, { projection: { _id: 0, photo: 0 } })
+        : (await localBlogPosts()).find((entry) => entry.id === id);
+      if (!record) return res.sendStatus(404);
+      const { photo, ...post } = record;
+      return res.json(post);
+    }
     if (req.query.photo !== undefined) {
       const id = req.query.photo;
       if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) return res.sendStatus(404);
@@ -142,7 +154,6 @@ app.get('/api/blog', async (req, res, next) => {
         : !onVercel && (await localBlogPosts()).find((entry) => entry.id === id);
       if (!post?.photo) return res.sendStatus(404);
       const [metadata, encoded] = post.photo.split(',');
-      res.set('Cache-Control', 'public, max-age=86400');
       return res.type(metadata.slice(5, -7)).send(Buffer.from(encoded, 'base64'));
     }
     if (blogPosts) {
@@ -157,28 +168,54 @@ app.get('/api/blog', async (req, res, next) => {
   }
 });
 
-app.post('/api/admin/blog', requireAdmin, async (req, res, next) => {
-  const { title, body, formatted = false, photo = '', photoAlt = '' } = req.body ?? {};
+async function saveBlogPost(req, res, next) {
+  const { id, title, body, formatted = false, photo, photoAlt = '' } = req.body ?? {};
+  const editing = req.method === 'PUT';
+  if (editing && (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id))) return res.sendStatus(404);
   if ([[title, 120], [body, 10000]].some(([value, limit]) =>
     typeof value !== 'string' || !value.trim() || value.length > limit)) {
     return res.status(400).json({ error: 'Enter a title and article within the character limits.' });
   }
-  if (typeof formatted !== 'boolean' || (photo !== '' && (!validRasterImage(photo, blogPhotoMaxBytes)
-    || typeof photoAlt !== 'string' || !photoAlt.trim() || photoAlt.length > 160))) {
+  if (typeof formatted !== 'boolean' || (photo !== undefined && photo !== '' && !validRasterImage(photo, blogPhotoMaxBytes))) {
     return res.status(400).json({ error: 'Choose a valid photo up to 640 KB and enter its description.' });
   }
-  const post = { id: crypto.randomUUID(), title: title.trim(), body: body.trim(), formatted, publishedAt: new Date().toISOString() };
-  if (photo) post.photoAlt = photoAlt.trim();
-  const record = photo ? { ...post, photo } : post;
   try {
-    if (blogPosts) await blogPosts.insertOne({ ...record });
-    else if (onVercel) return res.status(503).json({ error: 'Blog publishing is temporarily unavailable.' });
-    else await appendFile(blogPostsPath, `${JSON.stringify(record)}\n`, 'utf8');
-    res.status(201).json(post);
+    if (!blogPosts && onVercel) return res.status(503).json({ error: 'Blog publishing is temporarily unavailable.' });
+    const existing = editing && (blogPosts
+      ? await blogPosts.findOne({ id })
+      : (await localBlogPosts()).find((entry) => entry.id === id));
+    if (editing && !existing) return res.sendStatus(404);
+    const image = photo ?? existing?.photo;
+    if (image && (typeof photoAlt !== 'string' || !photoAlt.trim() || photoAlt.length > 160)) {
+      return res.status(400).json({ error: 'Enter a photo description up to 160 characters.' });
+    }
+    const now = new Date().toISOString();
+    const post = {
+      id: editing ? id : crypto.randomUUID(),
+      title: title.trim(),
+      body: body.trim(),
+      formatted,
+      publishedAt: existing?.publishedAt ?? now,
+    };
+    if (editing) post.updatedAt = now;
+    if (image) post.photoAlt = photoAlt.trim();
+    const record = image ? { ...post, photo: image } : post;
+    if (blogPosts && editing) {
+      const updated = await blogPosts.replaceOne({ id, updatedAt: existing.updatedAt ?? null }, record);
+      if (!updated.matchedCount) return res.status(409).json({ error: 'This post changed while saving. Reload it and try again.' });
+    } else if (blogPosts) {
+      await blogPosts.insertOne({ ...record });
+    } else {
+      await appendFile(blogPostsPath, `${JSON.stringify(record)}\n`, 'utf8');
+    }
+    res.status(editing ? 200 : 201).json(post);
   } catch (error) {
     next(error);
   }
-});
+}
+
+app.post('/api/admin/blog', requireAdmin, saveBlogPost);
+app.put('/api/admin/blog', requireAdmin, saveBlogPost);
 
 const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services', 'quote', 'solutions', 'industries', 'projects', 'annandale', 'careers', 'news', 'header', 'footer']);
 const contentPath = (name) => path.join(dataDir, `page-${name}.json`);

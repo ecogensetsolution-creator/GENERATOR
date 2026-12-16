@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Factory, PlugZap, Sun, Truck } from 'lucide-react';
-import { pageApi, usePageContent } from '../pageContent.js';
+import { usePageContent } from '../pageContent.js';
 import { fleetPhotoPath, fleetPhotos as defaultFleetPhotos } from '../businessContact.js';
 import { aboutSections } from '../aboutContent.js';
-import BlogArticle from '../components/BlogArticle.jsx';
+import { BlogArticles } from './BlogArticles.jsx';
 import './Contact.css';
 import './Products.css';
 
@@ -110,41 +110,9 @@ const quoteChecklist = [
 ];
 
 function GeneratorBlog({ content }) {
-  const [posts, setPosts] = useState([]);
-  const [postsError, setPostsError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadPosts() {
-      try {
-        const response = await fetch(`${pageApi}/api/blog`, { signal: controller.signal });
-        if (!response.ok) throw new Error();
-        const result = await response.json();
-        if (!controller.signal.aborted) setPosts(result.posts);
-      } catch {
-        if (!controller.signal.aborted) setPostsError(true);
-      }
-    }
-    loadPosts();
-    return () => controller.abort();
-  }, []);
-
   return (
-    <section className="section-wrap product-content generator-blog" aria-labelledby="quote-checklist-title">
-      {postsError && <p role="status">Recent articles are temporarily unavailable.</p>}
-      {posts.length > 0 && (
-        <section aria-labelledby="generator-articles-title">
-          <h2 id="generator-articles-title">Latest articles</h2>
-          <div className="generator-blog-posts">
-            {posts.map((post) => (
-              <details key={post.id}>
-                <summary>{post.title}</summary>
-                <BlogArticle {...post} photoUrl={post.photoAlt ? `${pageApi}/api/blog?photo=${post.id}` : undefined} />
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+    <div className="section-wrap product-content generator-blog">
+      <BlogArticles />
       <div className="generator-blog-intro">
         <h2 id="quote-checklist-title">Before you request a generator quote</h2>
         <p className="product-intro">{content.body}</p>
@@ -161,7 +129,7 @@ function GeneratorBlog({ content }) {
         <p>Have your project details ready?</p>
         <Link className="button button-lime" to="/generator-quote">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
-    </section>
+    </div>
   );
 }
 

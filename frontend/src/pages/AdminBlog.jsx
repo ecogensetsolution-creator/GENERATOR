@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import BlogArticle from '../components/BlogArticle.jsx';
-import { blogPhotoMaxBytes } from '../blogContent.js';
+import { blogPhotoMaxBytes, blogPhotoUrl } from '../blogContent.js';
 import { logoImageTypes } from '../siteLayout.js';
 
 export default function AdminBlog({ api }) {
@@ -10,11 +10,16 @@ export default function AdminBlog({ api }) {
   const [posts, setPosts] = useState(null);
   const [listError, setListError] = useState(false);
   const [body, setBody] = useState('');
+  const [title, setTitle] = useState('');
+  const [formatted, setFormatted] = useState(true);
+  const [editing, setEditing] = useState(null);
   const [color, setColor] = useState('#126538');
   const [photo, setPhoto] = useState('');
   const [photoAlt, setPhotoAlt] = useState('');
   const [readingPhoto, setReadingPhoto] = useState(false);
   const article = useRef(null);
+  const titleInput = useRef(null);
+  const photoPreview = photo ?? blogPhotoUrl(api, editing);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,6 +52,7 @@ export default function AdminBlog({ api }) {
       return;
     }
     setError('');
+    setFormatted(true);
     setBody(body.slice(0, start) + before + body.slice(start, end) + after + body.slice(end));
     requestAnimationFrame(() => {
       input.focus();
@@ -71,29 +77,39 @@ export default function AdminBlog({ api }) {
     reader.readAsDataURL(file);
   }
 
+  function loadEditor(post = null) {
+    setEditing(post);
+    setTitle(post?.title ?? '');
+    setBody(post?.body ?? '');
+    setFormatted(post ? Boolean(post.formatted) : true);
+    setPhoto(post ? undefined : '');
+    setPhotoAlt(post?.photoAlt ?? '');
+    setError('');
+    setStatus('');
+    if (post) requestAnimationFrame(() => titleInput.current?.focus());
+  }
+
   async function publish(event) {
     event.preventDefault();
     if (readingPhoto || saving) return;
-    const form = event.currentTarget;
     setSaving(true);
     setStatus('');
     setError('');
     try {
       const response = await fetch(`${api}/api/admin/blog`, {
-        method: 'POST',
+        method: editing ? 'PUT' : 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: new FormData(form).get('title'), body, formatted: true, photo, photoAlt }),
+        body: JSON.stringify({ id: editing?.id, title, body, formatted, photo, photoAlt }),
       });
       if (response.status === 401) throw new Error('Your session expired. Sign in again.');
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not publish the post.');
-      setPosts((current) => [result, ...(current ?? []).filter((post) => post.id !== result.id)]);
-      form.reset();
-      setBody('');
-      setPhoto('');
-      setPhotoAlt('');
-      setStatus(`Published “${result.title}”.`);
+      setPosts((current) => editing
+        ? current.map((post) => post.id === result.id ? result : post)
+        : [result, ...(current ?? [])]);
+      loadEditor();
+      setStatus(editing ? `Updated “${result.title}”.` : `Published “${result.title}”.`);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -107,7 +123,10 @@ export default function AdminBlog({ api }) {
         <h2>Blog posts</h2>
       </div>
       <form className="admin-editor" onSubmit={publish}>
-        <label className="admin-field">Title <input name="title" maxLength={120} required /></label>
+        {editing && <h3>Edit published post</h3>}
+        <label className="admin-field">Title
+          <input ref={titleInput} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required disabled={saving} />
+        </label>
         <div className="admin-blog-toolbar" aria-label="Article formatting" role="group">
           <button className="admin-secondary" type="button" disabled={saving} onClick={() => formatSelection('**', '**')}>Bold</button>
           <label>Text color <input type="color" value={color} disabled={saving} onChange={(event) => setColor(event.target.value)} /></label>
@@ -120,19 +139,22 @@ export default function AdminBlog({ api }) {
           <input type="file" accept={logoImageTypes.join(',')} onChange={selectPhoto} disabled={saving || readingPhoto} />
           <small>PNG, JPG or WebP up to 640 KB.</small>
         </label>
-        {photo && <>
+        {photoPreview && <>
           <label className="admin-field">Photo description
             <input value={photoAlt} onChange={(event) => setPhotoAlt(event.target.value)} maxLength={160} required disabled={saving} />
           </label>
           <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => { setPhoto(''); setPhotoAlt(''); }}>Remove photo</button>
         </>}
-        {(body || photo) && <section className="admin-page-sections" aria-label="Article preview">
+        {(body || photoPreview) && <section className="admin-page-sections" aria-label="Article preview">
           <strong>Preview</strong>
-          <BlogArticle body={body} formatted photoUrl={photo} photoAlt={photoAlt} />
+          <BlogArticle body={body} formatted={formatted} photoUrl={photoPreview} photoAlt={photoAlt} />
         </section>}
         {error && <p className="admin-error" role="alert">{error}</p>}
         {status && <p role="status">{status}</p>}
-        <button className="admin-primary" disabled={saving || readingPhoto}>{saving ? 'Publishing…' : 'Publish post'}</button>
+        <button className="admin-primary" disabled={saving || readingPhoto}>
+          {saving ? 'Saving…' : editing ? 'Save changes' : 'Publish post'}
+        </button>
+        {editing && <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => loadEditor()}>Cancel edit</button>}
       </form>
       <section className="admin-blog-published" aria-label="Published posts">
         <h3>Published posts</h3>
@@ -141,7 +163,8 @@ export default function AdminBlog({ api }) {
         {posts?.length === 0 && <p>No posts published yet.</p>}
         {posts?.map((post) => (
           <details key={post.id}><summary>{post.title}</summary>
-            <BlogArticle {...post} photoUrl={post.photoAlt ? `${api}/api/blog?photo=${post.id}` : undefined} />
+            <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => loadEditor(post)}>Edit</button>
+            <BlogArticle {...post} photoUrl={blogPhotoUrl(api, post)} />
           </details>
         ))}
       </section>
