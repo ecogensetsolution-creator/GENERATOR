@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { FileText, Pencil, Trash2 } from 'lucide-react';
 import BlogArticle from '../components/BlogArticle.jsx';
 import { blogPhotoMaxBytes, blogPhotoUrl } from '../blogContent.js';
 import { logoImageTypes } from '../siteLayout.js';
+
+const publishedDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
 
 export default function AdminBlog({ api }) {
   const [saving, setSaving] = useState(false);
@@ -17,6 +20,9 @@ export default function AdminBlog({ api }) {
   const [photo, setPhoto] = useState('');
   const [photoAlt, setPhotoAlt] = useState('');
   const [readingPhoto, setReadingPhoto] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteStatus, setDeleteStatus] = useState('');
   const article = useRef(null);
   const titleInput = useRef(null);
   const photoPreview = photo ?? blogPhotoUrl(api, editing);
@@ -91,7 +97,7 @@ export default function AdminBlog({ api }) {
 
   async function publish(event) {
     event.preventDefault();
-    if (readingPhoto || saving) return;
+    if (readingPhoto || saving || deleting) return;
     setSaving(true);
     setStatus('');
     setError('');
@@ -114,6 +120,28 @@ export default function AdminBlog({ api }) {
       setError(failure.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function deletePost(post) {
+    if (!window.confirm(`Delete “${post.title}”? It will be removed from the public blog.`)) return;
+    setDeleting(post.id);
+    setDeleteError('');
+    setDeleteStatus('');
+    try {
+      const response = await fetch(`${api}/api/admin/blog?id=${encodeURIComponent(post.id)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (response.status === 401) throw new Error('Your session expired. Sign in again.');
+      if (!response.ok) throw new Error('Could not delete this post. Try again.');
+      setPosts((current) => current.filter(({ id }) => id !== post.id));
+      if (editing?.id === post.id) loadEditor();
+      setDeleteStatus(`Deleted “${post.title}”.`);
+    } catch (failure) {
+      setDeleteError(failure.message);
+    } finally {
+      setDeleting(null);
     }
   }
 
@@ -151,22 +179,45 @@ export default function AdminBlog({ api }) {
         </section>}
         {error && <p className="admin-error" role="alert">{error}</p>}
         {status && <p role="status">{status}</p>}
-        <button className="admin-primary" disabled={saving || readingPhoto}>
+        <button className="admin-primary" disabled={saving || readingPhoto || deleting}>
           {saving ? 'Saving…' : editing ? 'Save changes' : 'Publish post'}
         </button>
         {editing && <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => loadEditor()}>Cancel edit</button>}
       </form>
       <section className="admin-blog-published" aria-label="Published posts">
         <h3>Published posts</h3>
+        {deleteError && <p className="admin-error" role="alert">{deleteError}</p>}
+        {deleteStatus && <p role="status">{deleteStatus}</p>}
         {listError && <p role="status">Could not load the full list of published posts.</p>}
         {!listError && posts === null && <p role="status">Loading posts…</p>}
         {posts?.length === 0 && <p>No posts published yet.</p>}
-        {posts?.map((post) => (
-          <details key={post.id}><summary>{post.title}</summary>
-            <button className="admin-secondary" type="button" disabled={saving || readingPhoto} onClick={() => loadEditor(post)}>Edit</button>
-            <BlogArticle {...post} photoUrl={blogPhotoUrl(api, post)} />
-          </details>
-        ))}
+        {posts?.map((post) => {
+          const photoUrl = blogPhotoUrl(api, post);
+          const busy = saving || readingPhoto || Boolean(deleting);
+          return <article className="admin-post-card" key={post.id}>
+            <div className="admin-post-row">
+              <div className="admin-post-thumb">
+                {photoUrl ? <img src={photoUrl} alt="" loading="lazy" /> : <FileText size={22} aria-hidden="true" />}
+              </div>
+              <div className="admin-post-meta">
+                <h4>{post.title}</h4>
+                <time dateTime={post.publishedAt}>{publishedDate.format(new Date(post.publishedAt))}</time>
+              </div>
+              <div className="admin-post-actions">
+                <button className="admin-secondary" type="button" disabled={busy} onClick={() => loadEditor(post)}>
+                  <Pencil size={16} aria-hidden="true" /> Edit
+                </button>
+                <button className="admin-secondary admin-post-delete" type="button" disabled={busy} onClick={() => deletePost(post)}>
+                  <Trash2 size={16} aria-hidden="true" /> {deleting === post.id ? 'Deleting…' : 'Delete'}
+                </button>
+              </div>
+            </div>
+            <details className="admin-post-preview">
+              <summary>Preview</summary>
+              <BlogArticle {...post} photoUrl={photoUrl} />
+            </details>
+          </article>;
+        })}
       </section>
     </section>
   );

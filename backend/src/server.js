@@ -129,7 +129,8 @@ async function localBlogPosts() {
     throw error;
   });
   const revisions = contents.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
-  return [...new Map(revisions.map((post) => [post.id, post])).values()].reverse();
+  const deletedIds = new Set(revisions.filter((post) => post.deleted).map((post) => post.id));
+  return [...new Map(revisions.filter((post) => !deletedIds.has(post.id)).map((post) => [post.id, post])).values()].reverse();
 }
 
 app.get('/api/blog', async (req, res, next) => {
@@ -216,6 +217,22 @@ async function saveBlogPost(req, res, next) {
 
 app.post('/api/admin/blog', requireAdmin, saveBlogPost);
 app.put('/api/admin/blog', requireAdmin, saveBlogPost);
+app.delete('/api/admin/blog', requireAdmin, async (req, res, next) => {
+  const { id } = req.query;
+  if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) return res.sendStatus(404);
+  try {
+    if (blogPosts) {
+      await blogPosts.deleteOne({ id });
+    } else if (onVercel) {
+      return res.status(503).json({ error: 'Blog posts are temporarily unavailable.' });
+    } else if ((await localBlogPosts()).some((post) => post.id === id)) {
+      await appendFile(blogPostsPath, `${JSON.stringify({ id, deleted: true })}\n`, 'utf8');
+    }
+    res.sendStatus(204);
+  } catch (error) {
+    next(error);
+  }
+});
 
 const pageNames = new Set(['home', 'about', 'blog', 'contact', 'services', 'quote', 'solutions', 'industries', 'projects', 'annandale', 'careers', 'news', 'header', 'footer']);
 const contentPath = (name) => path.join(dataDir, `page-${name}.json`);
