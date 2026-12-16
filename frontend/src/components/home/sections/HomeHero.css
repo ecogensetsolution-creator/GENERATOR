@@ -15,10 +15,4 @@ body:has(.home-page){background:#082f26}.home-page{background:linear-gradient(#0
   .hero-down { width: 46px; height: 46px; border-radius: 16px 0 0; }
 }
 
-@media (max-width: 380px) {
-  .site-header.home-header .header-inner { padding-inline: 10px; }
-  .site-header.home-header .header-cta { min-width: 0; padding-inline: 12px; }
-  .site-header.home-header .header-cta .contact-dot { display: none; }
-  .site-header.home-header .genset-logo { width: 86px; }
-}
 @media(prefers-reduced-motion:reduce){.hero-copy{animation:none}}

@@ -47,7 +47,7 @@ function PublicSite({ pathname }) {
   const pageName = Object.keys(pages).find((name) => pages[name].url === pagePath);
   const isBlogArticle = /^\/blog\/[^/]+$/i.test(pagePath);
   const isGenset = isBlogArticle || ['/', '/about', '/blog', '/contact', '/generator-quote', '/services'].includes(pagePath);
-  return <><PageMotion /><Header isGenset={isGenset} layout={header} menu={menu} solid={isBlogArticle || /^\/(contact|generator-quote)\/?$/i.test(pathname)} /><Routes>
+  return <><PageMotion /><Header isGenset={isGenset} layout={header} menu={menu} /><Routes>
     <Route path="/" element={<Home />} />
     <Route path="/about" element={<ContentPage name="about" />} />
     <Route path="/blog" element={<ContentPage name="blog" />} />

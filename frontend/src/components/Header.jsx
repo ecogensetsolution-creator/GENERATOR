@@ -5,18 +5,19 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 const links = [['Home', '/'], ['Solutions', '/solutions'], ['Industries', '/industries'], ['Projects', '/projects']];
 const moreLinks = [['About Exergy3', '/about'], ['Careers', '/careers'], ['Contact', '/contact'], ['Latest News & Insights', '/news']];
 
-export default function Header({ isGenset = false, solid = false, layout, menu }) {
+export default function Header({ isGenset = false, layout, menu }) {
   const { pathname } = useLocation();
   const currentPath = pathname.toLowerCase().replace(/\/$/, '') || '/';
   const activeGensetPath = currentPath.startsWith('/blog/') ? '/blog' : currentPath === '/generator-quote' ? '/contact' : currentPath;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
+    if (isGenset) return;
     const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isGenset]);
   function renderLinks(inMenu = false) {
     const baseClass = inMenu ? 'header-menu-link' : 'nav-link';
     const items = isGenset ? menu : inMenu ? moreLinks : links;
@@ -31,7 +32,7 @@ export default function Header({ isGenset = false, solid = false, layout, menu }
     });
   }
 
-  return <header className={`site-header image-header${isGenset ? ' genset-header' : ''}${currentPath === '/' ? ' home-header' : ''}${scrolled || solid ? ' is-scrolled' : ''}`}><div className="header-inner">
+  return <header className={`site-header image-header${isGenset ? ' genset-header' : ''}${isGenset || scrolled ? ' is-scrolled' : ''}`}><div className="header-inner">
     <Link to="/" className="brand image-brand" aria-label={isGenset ? layout.logoLabel : 'Exergy3 home'}><span className="brand-word">{isGenset ? <img className="genset-logo" src={layout.logoImage || layout.logo} alt="" width="130" height="54" /> : <>EXERGY<span>3</span></>}</span></Link>
     <nav className="main-nav" aria-label="Main navigation">
       {renderLinks()}

@@ -759,28 +759,6 @@
     border-radius: 0;
 }
 
-.site-header.home-header:not(.is-scrolled) {
-    top: 12px;
-}
-
-.home-header:not(.is-scrolled) .image-brand .brand-word {
-    display: block;
-    padding: 7px 11px;
-    border: 1px solid #f5f6f1a6;
-    border-radius: 12px;
-    background: #f5f6f1;
-}
-
-.home-header:not(.is-scrolled) .genset-logo {
-    width: clamp(96px, 9vw, 128px);
-    padding: 0;
-}
-
-.home-header:not(.is-scrolled) .image-brand:focus-visible {
-    outline: 2px solid #d4ff9a;
-    outline-offset: 4px;
-    border-radius: 12px;
-}
 
 .genset-footer {
     background: #102c25;
@@ -925,6 +903,13 @@
 
 @media (max-width: 850px) {
     .genset-header.image-header .main-nav { display: none; }
+}
+
+@media (max-width: 380px) {
+    .genset-header.image-header .header-inner { padding-inline: 10px; }
+    .genset-header.image-header .header-cta { min-width: 0; padding-inline: 12px; }
+    .genset-header.image-header .header-cta .contact-dot { display: none; }
+    .genset-header.image-header .genset-logo { width: 86px; }
 }
 
 .button.whatsapp-button {
