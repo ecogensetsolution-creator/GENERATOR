@@ -227,6 +227,6 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
       {status && <p role="status">{status}</p>}
       <button className="admin-primary" disabled={!draft || saving}>{saving ? 'Publishing…' : 'Publish changes'}</button>
     </form>
-    {name === 'blog' && <AdminBlog api={api} embedded />}
+    {name === 'blog' && <AdminBlog api={api} />}
   </section>;
 }

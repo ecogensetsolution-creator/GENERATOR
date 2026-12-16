@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, FileText, Inbox, LockKeyhole, LogOut, RefreshCw, Search } from 'lucide-react';
 import AdminPages from './AdminPages.jsx';
-import AdminBlog from './AdminBlog.jsx';
 import { fleetPhotoPath } from '../businessContact.js';
 import { pages, usePageContent } from '../pageContent.js';
 import { layoutContent, siteMenu } from '../siteLayout.js';
@@ -131,7 +130,6 @@ export default function Admin() {
         ))}
         <button type="button" aria-pressed={tab === 'header'} onClick={() => setTab('header')}>Header</button>
         <button type="button" aria-pressed={tab === 'footer'} onClick={() => setTab('footer')}>Footer</button>
-        <button type="button" aria-pressed={tab === 'posts'} onClick={() => setTab('posts')}><FileText size={18} aria-hidden="true" /> Blog posts</button>
         <button type="button" aria-pressed={tab === 'inquiries'} onClick={() => setTab('inquiries')}><Inbox size={18} aria-hidden="true" /> Enquiries</button>
       </nav>
       <button className="admin-logout" type="button" onClick={logout} disabled={loading}><LogOut size={18} aria-hidden="true" /> Log out</button>
@@ -154,7 +152,7 @@ export default function Admin() {
       </form>
     </section> : pages[tab] || tab === 'header' || tab === 'footer'
       ? <AdminPages key={tab} name={tab} api={api} sessionError={error} onPageSelect={setTab} onHeaderPublished={setPublishedHeader} />
-      : tab === 'posts' ? <AdminBlog api={api} /> : <section className="admin-inquiries">
+      : <section className="admin-inquiries">
       <div className="admin-heading">
         <div><h1>Quote enquiries</h1><p>{inquiries.length} received</p></div>
         <button type="button" className="admin-secondary" onClick={loadInquiries} disabled={loading}><RefreshCw size={16} /> {loading ? 'Refreshing…' : 'Refresh'}</button>

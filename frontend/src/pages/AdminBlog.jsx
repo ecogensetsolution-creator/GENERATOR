@@ -3,7 +3,7 @@ import BlogArticle from '../components/BlogArticle.jsx';
 import { blogPhotoMaxBytes } from '../blogContent.js';
 import { logoImageTypes } from '../siteLayout.js';
 
-export default function AdminBlog({ api, embedded = false }) {
+export default function AdminBlog({ api }) {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -101,16 +101,10 @@ export default function AdminBlog({ api, embedded = false }) {
     }
   }
 
-  const blogUrl = window.location.hostname === 'admin.ecogensetsolution.com'
-    ? 'https://ecogensetsolution.com/blog'
-    : '/blog';
-  const Heading = embedded ? 'h2' : 'h1';
-
   return (
-    <section className={embedded ? 'admin-blog-embedded' : 'admin-inquiries'}>
+    <section className="admin-blog-embedded">
       <div className="admin-heading">
-        <Heading>Blog posts</Heading>
-        <a className="admin-secondary" href={blogUrl} target="_blank" rel="noreferrer">View blog</a>
+        <h2>Blog posts</h2>
       </div>
       <form className="admin-editor" onSubmit={publish}>
         <label className="admin-field">Title <input name="title" maxLength={120} required /></label>
