@@ -32,6 +32,17 @@ export default function EnergyWasteSection({ section }) {
             </article>
           ))}
         </div>
+        <aside className="rental-range-availability" aria-labelledby="cpcb-availability-title">
+          <div>
+            <span>{section.availabilityHeading}</span>
+            <h3 id="cpcb-availability-title">10–750 kVA</h3>
+            <p>{section.availabilityText}</p>
+          </div>
+          <div className="rental-range-ratings">
+            <strong>Special ratings</strong>
+            <p>{section.specialRatings}</p>
+          </div>
+        </aside>
       </div>
     </section>
   );

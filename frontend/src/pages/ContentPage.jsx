@@ -9,11 +9,13 @@ import './Contact.css';
 import './Products.css';
 
 const services = [
-  ['Diesel Generator Rental', 'Generator rentals from 10 to 500 kVA.', Factory],
+  ['Diesel Generator Rental', 'CPCB IV generator rentals from 10 to 750 kVA.', Factory],
   ['Electric Power Generators', 'Generator options for commercial and industrial power requirements.', PlugZap],
   ['Portable Generators', 'Movable power for smaller loads and changing work locations.', Truck],
   ['Solar Generators', 'Ask about solar generator options for your equipment and site.', Sun],
 ];
+
+const specialRatings = ['32 kVA', '62 kVA', '82 kVA', '125 kVA', '250 kVA', '320 kVA', '500 kVA', '750 kVA'];
 
 const photoBatchSize = 9;
 
@@ -58,6 +60,17 @@ function Products({ content }) {
   const fleetPhotos = content.galleryPhotos ?? defaultFleetPhotos;
   return <section className="section-wrap product-content fleet-services">
     <p className="product-intro">{content.body}</p>
+    <section className="service-capacity" aria-labelledby="service-capacity-title">
+      <div>
+        <span className="service-capacity-eyebrow">CPCB IV gensets available</span>
+        <h2 id="service-capacity-title">10–750 kVA</h2>
+        <p>We provide gensets for construction, events, industrial work and productions.</p>
+      </div>
+      <div>
+        <h3>Special ratings</h3>
+        <ul>{specialRatings.map((rating) => <li key={rating}>{rating}</li>)}</ul>
+      </div>
+    </section>
     <div className="product-grid">
       {services.map(([title, description, Icon]) => <article className="product-card" key={title}>
         <span className="product-card-icon"><Icon size={24} aria-hidden="true" /></span>
@@ -74,7 +87,14 @@ function Products({ content }) {
 }
 
 function aboutSection(content, section) {
-  return { ...aboutSections[section][1], ...content.aboutSections?.[section] };
+  const values = { ...aboutSections[section][1], ...content.aboutSections?.[section] };
+  if (section === 'rentals') {
+    if (values.heading === '10–500 kVA diesel rentals') values.heading = aboutSections.rentals[1].heading;
+    if (values.description === 'Discuss the capacity you need for your equipment and expected load.') {
+      values.description = aboutSections.rentals[1].description;
+    }
+  }
+  return values;
 }
 
 function AboutCompany({ content }) {

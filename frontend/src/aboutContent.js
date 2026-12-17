@@ -8,8 +8,8 @@ export const aboutSections = {
     buttonLink: '/generator-quote',
   }],
   rentals: ['Diesel rentals card', {
-    heading: '10–500 kVA diesel rentals',
-    description: 'Discuss the capacity you need for your equipment and expected load.',
+    heading: '10–750 kVA diesel rentals',
+    description: 'CPCB IV gensets are available in special ratings from 32 kVA to 750 kVA. Discuss the capacity you need for your equipment and expected load.',
   }],
   projects: ['Work and events card', {
     heading: 'Power for work and events',

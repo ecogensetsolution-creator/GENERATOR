@@ -11,12 +11,15 @@ export const homeSections = {
     {
       "heading": "Diesel generator rentals",
       "button": "Explore rentals",
+      "availabilityHeading": "CPCB IV gensets available",
+      "availabilityText": "We provide 10 kVA to 750 kVA gensets for construction, events, industrial work and productions.",
+      "specialRatings": "32 kVA\n62 kVA\n82 kVA\n125 kVA\n250 kVA\n320 kVA\n500 kVA\n750 kVA",
       "label1": "Rental range starts at",
       "capacity1": "10 kVA",
       "photo1": 5,
       "description1": "Temporary power for smaller sites, events and productions.",
       "label2": "Rental range up to",
-      "capacity2": "500 kVA",
+      "capacity2": "750 kVA",
       "photo2": 26,
       "description2": "Rental options for larger construction sites and industrial loads."
     }
@@ -54,7 +57,7 @@ export const homeSections = {
       "button": "Get a quote",
       "label": "GENERATORS",
       "title1": "Diesel Generator Rentals",
-      "description1": "Ask about rental sets from 10 to 500 kVA for sites, events and temporary power needs.",
+      "description1": "Ask about rental sets from 10 to 750 kVA for sites, events and temporary power needs.",
       "title2": "Electric Power Generators",
       "description2": "Discuss generator options for commercial and industrial loads.",
       "title3": "Portable Generators",
@@ -68,7 +71,7 @@ export const homeSections = {
     {
       "label": "FEATURED RENTAL",
       "heading": "Diesel Generator Rental",
-      "description": "Ask about diesel generator rentals from 10 to 500 kVA for your site or event.",
+      "description": "Ask about diesel generator rentals from 10 to 750 kVA for your site or event.",
       "servicesButton": "View products",
       "quoteButton": "Get a quote",
       "smallPhoto": 29,
@@ -121,5 +124,15 @@ export const homeSections = {
 };
 
 export function homeSectionContent(name, saved) {
-  return { ...homeSections[name][1], ...saved?.[name] };
+  const content = { ...homeSections[name][1], ...saved?.[name] };
+  if (name === 'rentals') {
+    if (content.capacity2 === '500 kVA') content.capacity2 = '750 kVA';
+  }
+  if (name === 'options' && content.description1 === 'Ask about rental sets from 10 to 500 kVA for sites, events and temporary power needs.') {
+    content.description1 = homeSections.options[1].description1;
+  }
+  if (name === 'featured' && content.description === 'Ask about diesel generator rentals from 10 to 500 kVA for your site or event.') {
+    content.description = homeSections.featured[1].description;
+  }
+  return content;
 }

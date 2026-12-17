@@ -86,6 +86,53 @@
   background: #d4ff9a;
 }
 
+.rental-range-availability {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
+  gap: clamp(20px, 4vw, 56px);
+  margin-top: clamp(22px, 4vw, 42px);
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid #c9ddcf;
+  border-radius: 22px;
+  background: #fff;
+  color: #12392e;
+}
+
+.rental-range-availability span,
+.rental-range-ratings strong {
+  display: block;
+  color: #245e39;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+
+.rental-range-availability h3 {
+  margin: 10px 0 8px;
+  font: 650 clamp(34px, 5vw, 56px)/1.05 Manrope, sans-serif;
+  letter-spacing: -.045em;
+}
+
+.rental-range-availability p {
+  margin: 0;
+  color: #385447;
+  white-space: pre-line;
+}
+
+.rental-range-ratings {
+  padding-left: clamp(18px, 3vw, 32px);
+  border-left: 1px solid #dbe8dd;
+}
+
+.rental-range-ratings p {
+  margin-top: 12px;
+  columns: 2;
+  column-gap: 28px;
+  font-weight: 650;
+  line-height: 1.85;
+}
+
 .rental-range-detail span {
   display: block;
   padding-bottom: 9px;
@@ -118,5 +165,15 @@
 
   .rental-range-card:nth-child(2) {
     flex-direction: column;
+  }
+
+  .rental-range-availability {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rental-range-ratings {
+    padding: 18px 0 0;
+    border-top: 1px solid #dbe8dd;
+    border-left: 0;
   }
 }

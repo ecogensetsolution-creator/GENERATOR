@@ -3,7 +3,7 @@ import { pages } from '../pageContent.js';
 import AdminBlog from './AdminBlog.jsx';
 import { contactFields, defaultContactDetails } from '../contactContent.js';
 import { layoutContent, layoutFields, logoImageTypes, logoMaxBytes } from '../siteLayout.js';
-import { homeSections } from '../homeContent.js';
+import { homeSectionContent, homeSections } from '../homeContent.js';
 import { aboutLinks, aboutSections } from '../aboutContent.js';
 import { defaultServicesHeroPhoto, fleetPhotoPath, fleetPhotos } from '../businessContact.js';
 
@@ -167,7 +167,9 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
       </fieldset>}
       {draft && (name === 'home' || name === 'about') && Object.entries(name === 'home' ? homeSections : aboutSections).map(([sectionId, [title, defaults]]) => {
         const settingsKey = name === 'home' ? 'homeSections' : 'aboutSections';
-        const values = { ...defaults, ...draft[settingsKey]?.[sectionId] };
+        const values = name === 'home'
+          ? homeSectionContent(sectionId, draft[settingsKey])
+          : { ...defaults, ...draft[settingsKey]?.[sectionId] };
         return <details className="admin-page-sections admin-home-section" key={sectionId}>
           <summary>{title}</summary>
           <div className="admin-page-section">

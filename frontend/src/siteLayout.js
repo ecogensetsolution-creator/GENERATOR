@@ -20,7 +20,7 @@ export const layoutFields = {
   },
   footer: {
     logo: ['Logo image URL', '/images/eco-genset-logo.png'],
-    description: ['Business description', 'Diesel generator rentals from 10 to 500 kVA.'],
+    description: ['Business description', 'CPCB IV diesel generator rentals from 10 to 750 kVA.'],
     location: ['Location', 'Daria, Chandigarh, India'],
     navigation: ['Navigation heading', 'Explore'],
     enquiries: ['Enquiries heading', 'Rental enquiries'],
@@ -34,5 +34,9 @@ export const layoutFields = {
 
 export function layoutContent(name, saved) {
   const defaults = Object.fromEntries(Object.entries(layoutFields[name]).map(([key, [, value]]) => [key, value]));
-  return { ...defaults, ...saved };
+  const content = { ...defaults, ...saved };
+  if (name === 'footer' && content.description === 'Diesel generator rentals from 10 to 500 kVA.') {
+    content.description = defaults.description;
+  }
+  return content;
 }
