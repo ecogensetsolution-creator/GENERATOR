@@ -156,9 +156,10 @@ export default function AdminPages({ name, api, sessionError, onPageSelect, onHe
         </div>
         {Object.entries(contactFields).map(([key, [label]]) => {
           const Field = key === 'enquiryOptions' || key === 'officeAddress' || key === 'consentLabel' ? 'textarea' : 'input';
-          const isPhone = key === 'phonePrimary' || key === 'phoneSecondary';
+          const isPhone = key.startsWith('phone');
+          const isEmail = key === 'emailGmail' || key === 'emailYahoo';
           return <label className="admin-field" key={key}>{label}
-            <Field type={Field === 'input' && isPhone ? 'tel' : undefined} maxLength={isPhone ? 30 : 1000}
+            <Field type={isPhone ? 'tel' : isEmail ? 'email' : undefined} maxLength={isPhone ? 30 : isEmail ? 254 : 1000}
               value={draft.contactDetails?.[key] ?? defaultContactDetails[key]}
               onChange={(event) => setDraft({ ...draft, contactDetails: { ...draft.contactDetails, [key]: event.target.value } })} />
           </label>;

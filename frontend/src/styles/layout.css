@@ -844,7 +844,12 @@
     outline-offset: 4px;
 }
 
+.genset-footer-contact-links { display: grid; justify-items: start; gap: 8px; }
+.genset-footer-contact-links a { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.genset-footer-contact-links svg { flex-shrink: 0; }
+
 .genset-footer-phone,
+.genset-footer-email,
 .genset-footer-quote {
     display: inline-flex;
     align-items: center;

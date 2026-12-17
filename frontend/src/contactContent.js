@@ -7,6 +7,9 @@ export const contactFields = {
   rentalLabel: ['Phone section label', 'Rental enquiries'],
   phonePrimary: ['Primary rental phone', rentalNumbers[0]],
   phoneSecondary: ['Secondary rental phone', rentalNumbers[1]],
+  phoneAlternative: ['Alternative rental phone', '+91 99889 39019'],
+  emailGmail: ['Public Gmail address', 'ecogensetsolution@gmail.com'],
+  emailYahoo: ['Public Yahoo address', 'ecogensetsolution@yahoo.com'],
   emailLabel: ['Email section label', 'Email'],
   addressLabel: ['Address section label', 'Office address'],
   officeAddress: ['Office address', '0330/H, Railway Station Road, near Government School, Daria, Chandigarh 160101'],
@@ -27,3 +30,12 @@ export const contactFields = {
 export const defaultContactDetails = Object.fromEntries(
   Object.entries(contactFields).map(([key, [, value]]) => [key, value]),
 );
+
+export function publicContactEmails(contact, details) {
+  const seen = new Set();
+  return [contact.businessEmail, details.emailGmail, details.emailYahoo].filter((email) => {
+    if (!email || seen.has(email.toLowerCase())) return false;
+    seen.add(email.toLowerCase());
+    return true;
+  });
+}

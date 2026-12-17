@@ -4,12 +4,13 @@ import ContactForm from '../components/ContactForm.jsx';
 import './Contact.css';
 import { usePageContent } from '../pageContent.js';
 import { fleetPhotoPath } from '../businessContact.js';
-import { defaultContactDetails, rentalOptions } from '../contactContent.js';
+import { defaultContactDetails, publicContactEmails, rentalOptions } from '../contactContent.js';
 
 export default function Contact({ isGenset = false, isQuote = false }) {
   const contact = usePageContent('contact');
   const details = { ...defaultContactDetails, ...contact.contactDetails };
-  const phones = [...new Set([details.phonePrimary, details.phoneSecondary].filter(Boolean))];
+  const phones = [...new Set([details.phonePrimary, details.phoneSecondary, details.phoneAlternative].filter(Boolean))];
+  const emails = publicContactEmails(contact, details);
   const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(details.officeAddress)}`;
   const content = usePageContent('quote', contact);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,7 +36,7 @@ export default function Contact({ isGenset = false, isQuote = false }) {
         <h2 id="genset-office-heading">{details.detailsHeading}</h2>
         <dl>
           {phones.length > 0 && <div><dt><Phone size={17} aria-hidden="true" /> {details.rentalLabel}</dt><dd>{phones.map((number) => <a key={number} href={`tel:${number.replace(/[^\d+]/g, '')}`}>{number}</a>)}</dd></div>}
-          {contact.businessEmail && <div><dt><Mail size={17} aria-hidden="true" /> {details.emailLabel}</dt><dd><a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a></dd></div>}
+          {emails.length > 0 && <div><dt><Mail size={17} aria-hidden="true" /> {details.emailLabel}</dt><dd>{emails.map((email) => <a key={email} href={`mailto:${email}`}>{email}</a>)}</dd></div>}
           {details.officeAddress && <div><dt><MapPin size={17} aria-hidden="true" /> {details.addressLabel}</dt><dd><address>{details.officeAddress}</address><a className="genset-directions" href={directions} target="_blank" rel="noreferrer">{details.directionsLabel} <ArrowUpRight size={15} /></a></dd></div>}
         </dl>
       </aside>

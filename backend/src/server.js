@@ -367,10 +367,14 @@ app.put('/api/admin/pages/:name', requireAdmin, async (req, res, next) => {
           return res.status(400).json({ error: 'Enter valid Contact Us details.' });
         }
         const cleaned = value.trim();
-        if (key === 'phonePrimary' || key === 'phoneSecondary') {
+        if (key.startsWith('phone')) {
           const digits = cleaned.replace(/\D/g, '');
           if (value.length > 30 || (cleaned && (!/^\+?[\d(). -]+$/.test(cleaned) || digits.length < 7 || digits.length > 15))) {
             return res.status(400).json({ error: 'Enter a valid rental phone number.' });
+          }
+        } else if (key === 'emailGmail' || key === 'emailYahoo') {
+          if (value.length > 254 || (cleaned && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(cleaned))) {
+            return res.status(400).json({ error: 'Enter a valid business email address.' });
           }
         } else if (key === 'enquiryOptions') {
           const options = cleaned.split(/\r?\n/).map((option) => option.trim()).filter(Boolean);

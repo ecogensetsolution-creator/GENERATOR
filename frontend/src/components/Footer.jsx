@@ -1,7 +1,14 @@
-import { ArrowUpRight, Linkedin, Phone } from 'lucide-react';
+import { ArrowUpRight, Linkedin, Mail, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { defaultContactDetails, publicContactEmails } from '../contactContent.js';
+import { usePageContent } from '../pageContent.js';
 
 export default function Footer({ isGenset = false, layout, menu }) {
+  const contact = usePageContent('contact');
+  const details = { ...defaultContactDetails, ...contact.contactDetails };
+  const emails = publicContactEmails(contact, details);
+  const phones = new Map([layout?.phone, details.phoneAlternative].filter(Boolean)
+    .map((phone) => [phone.replace(/[^\d+]/g, ''), phone]));
   if (isGenset) return <footer className="genset-footer">
     <div className="genset-footer-inner">
       <div className="genset-footer-main">
@@ -16,9 +23,14 @@ export default function Footer({ isGenset = false, layout, menu }) {
         </nav>
         <div className="genset-footer-contact">
           <h2>{layout.enquiries}</h2>
-          <a href={`tel:${layout.phone.replace(/[^\d+]/g, '')}`} className="genset-footer-phone">
-            <Phone size={16} aria-hidden="true" /> {layout.phone}
-          </a>
+          <div className="genset-footer-contact-links">
+          {[...phones].map(([number, phone]) => <a key={number} href={`tel:${number}`} className="genset-footer-phone">
+            <Phone size={16} aria-hidden="true" /> {phone}
+          </a>)}
+          {emails.map((email) => <a key={email} href={`mailto:${email}`} className="genset-footer-email">
+            <Mail size={16} aria-hidden="true" /> <span>{email}</span>
+          </a>)}
+          </div>
           <Link to="/generator-quote" className="genset-footer-quote">{layout.quote} <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
