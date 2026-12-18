@@ -7,6 +7,7 @@ const defaultOptions = ['Industrial heat solution', 'Partnership', 'Investment',
 
 export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaultOptions, initialEnquiryType = '', fleetPhoto = null, labels = defaultContactDetails }) {
   const [state, setState] = useState({ loading: false, error: '', success: '' });
+  const phoneLabel = (labels.formPhoneLabel || 'Phone number').replace(/\s*\(optional\)\s*$/i, '').trim() || 'Phone number';
   async function submit(event) {
     event.preventDefault(); setState({ loading: true, error: '', success: '' });
     const form = event.currentTarget;
@@ -25,7 +26,7 @@ export default function ContactForm({ brand = 'Exergy3', enquiryOptions = defaul
     <input type="hidden" name="enquiryWebsiteCheck" value="" />
     <div className="form-row"><label><span>{labels.firstNameLabel} <b>*</b></span><input name="firstName" autoComplete="given-name" required /></label><label><span>{labels.lastNameLabel} <b>*</b></span><input name="lastName" autoComplete="family-name" required /></label></div>
     <label><span>{labels.formEmailLabel} <b>*</b></span><input name="email" type="email" autoComplete="email" required /></label>
-    <label><span>{labels.formPhoneLabel}</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label>
+    <label><span>{phoneLabel} <b>*</b></span><input name="phone" type="tel" autoComplete="tel" maxLength={30} required /></label>
     <label><span>{labels.enquiryLabel}</span><select name="enquiryType" defaultValue={initialEnquiryType}><option value="" disabled>{labels.enquiryPlaceholder}</option>{enquiryOptions.map((option) => <option key={option}>{option}</option>)}</select></label>
     <label><span>{labels.messageLabel} <b>*</b></span><textarea name="message" rows="5" placeholder={labels.messagePlaceholder} required /></label>
     <label className="consent"><input type="checkbox" name="consent" required /><span>{labels === defaultContactDetails ? `I agree that ${brand} can use my details to respond to this enquiry.` : labels.consentLabel} <b>*</b></span></label>

@@ -17,7 +17,7 @@ export const contactFields = {
   firstNameLabel: ['First name label', 'First name'],
   lastNameLabel: ['Last name label', 'Last name'],
   formEmailLabel: ['Form email label', 'Email address'],
-  formPhoneLabel: ['Form phone label', 'Phone number (optional)'],
+  formPhoneLabel: ['Form phone label', 'Phone number'],
   enquiryLabel: ['Enquiry type label', 'Type of enquiry'],
   enquiryPlaceholder: ['Enquiry type placeholder', 'Select an enquiry'],
   enquiryOptions: ['Enquiry options, one per line', rentalOptions.join('\n')],

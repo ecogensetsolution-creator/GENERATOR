@@ -473,21 +473,19 @@ app.post('/api/contact', async (req, res, next) => {
   if (fleetPhoto !== undefined && (!Number.isInteger(fleetPhoto) || fleetPhoto < 1 || fleetPhoto > 47)) {
     return res.status(400).json({ error: 'The selected generator photo is unavailable.' });
   }
-  const fields = [[firstName, 100], [lastName, 100], [email, 254], [message, 5000]];
+  const fields = [[firstName, 100], [lastName, 100], [email, 254], [phone, 30], [message, 5000]];
   if (fields.some(([value, limit]) => typeof value !== 'string' || !value.trim() || value.length > limit)
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || consent !== true) {
-    return res.status(400).json({ error: 'Please complete all required fields with a valid email address.' });
+    return res.status(400).json({ error: 'Please complete all required fields with a valid email address and phone number.' });
   }
   const inquiry = { id: crypto.randomUUID(), type: 'contact', firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), enquiryType: typeof enquiryType === 'string' ? enquiryType.trim().slice(0, 100) || 'General enquiry' : 'General enquiry', message: message.trim(), receivedAt: new Date().toISOString() };
   if (typeof phone !== 'string' || phone.length > 30) return res.status(400).json({ error: 'Enter a valid phone number.' });
   const contactPhone = phone.trim();
-  if (contactPhone) {
-    const digits = contactPhone.replace(/\D/g, '');
-    if (!/^\+?[\d(). -]+$/.test(contactPhone) || digits.length < 7 || digits.length > 15) {
-      return res.status(400).json({ error: 'Enter a valid phone number.' });
-    }
-    inquiry.phone = contactPhone;
+  const digits = contactPhone.replace(/\D/g, '');
+  if (!/^\+?[\d(). -]+$/.test(contactPhone) || digits.length < 7 || digits.length > 15) {
+    return res.status(400).json({ error: 'Enter a valid phone number.' });
   }
+  inquiry.phone = contactPhone;
   if (fleetPhoto !== undefined) inquiry.fleetPhoto = fleetPhoto;
   try {
     await saveSubmission(inquiry);
