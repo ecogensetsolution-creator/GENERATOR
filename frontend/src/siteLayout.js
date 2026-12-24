@@ -16,6 +16,7 @@ export const layoutFields = {
     logo: ['Logo image URL', '/images/eco-genset-logo.png'],
     logoLabel: ['Logo link label', 'Eco Genset Solution home'],
     quote: ['Quote button text', 'Get a quote'],
+    gst: ['GST number', '04CQNPK7681Q1ZV'],
     ...Object.fromEntries(siteMenu.map(([key, label]) => [key, [`Menu label for ${label}`, label]])),
   },
   footer: {
