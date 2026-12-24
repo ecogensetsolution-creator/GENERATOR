@@ -324,7 +324,9 @@
     align-items: center;
     gap: 10px;
     min-height: 46px;
-    margin: 0 0 18px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px 0 0;
     padding: 0 13px;
     border: 1px solid #c5d6ca;
     border-radius: 999px;
@@ -336,6 +338,7 @@
     text-decoration: none;
 }
 
+.genset-contact-details .genset-location-search { text-decoration: none; }
 .genset-location-search span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .genset-location-search svg:last-child { color: #245e39; }
 .genset-location-search:hover { border-color: #7fa990; background: #f8fcf8; }

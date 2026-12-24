@@ -11,7 +11,6 @@ export default function Contact({ isGenset = false, isQuote = false }) {
   const details = { ...defaultContactDetails, ...contact.contactDetails };
   const phones = [...new Set([details.phonePrimary, details.phoneSecondary, details.phoneAlternative].filter(Boolean))];
   const emails = publicContactEmails(contact, details);
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(details.officeAddress)}`;
   const businessSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Eco Genset Solution, ${details.officeAddress}`)}`;
   const content = usePageContent('quote', contact);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,16 +34,11 @@ export default function Contact({ isGenset = false, isQuote = false }) {
     <section className="genset-content-layout genset-contact-grid">
       <aside className="genset-contact-details" aria-labelledby="genset-office-heading">
         <h2 id="genset-office-heading">{details.detailsHeading}</h2>
-        <a className="genset-location-search" href={businessSearch} target="_blank" rel="noreferrer"
-          aria-label="Search Eco Genset Solution on Google Maps">
-          <Search size={18} aria-hidden="true" />
-          <span>Eco Genset Solution</span>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
         <dl>
           {phones.length > 0 && <div><dt><Phone size={17} aria-hidden="true" /> {details.rentalLabel}</dt><dd>{phones.map((number) => <a key={number} href={`tel:${number.replace(/[^\d+]/g, '')}`}>{number}</a>)}</dd></div>}
           {emails.length > 0 && <div><dt><Mail size={17} aria-hidden="true" /> {details.emailLabel}</dt><dd>{emails.map((email) => <a key={email} href={`mailto:${email}`}>{email}</a>)}</dd></div>}
-          {details.officeAddress && <div><dt><MapPin size={17} aria-hidden="true" /> {details.addressLabel}</dt><dd><address>{details.officeAddress}</address><a className="genset-directions" href={directions} target="_blank" rel="noreferrer">{details.directionsLabel} <ArrowUpRight size={15} /></a></dd></div>}
+          {details.officeAddress && <div><dt><MapPin size={17} aria-hidden="true" /> {details.addressLabel}</dt><dd><address>{details.officeAddress}</address><a className="genset-location-search" href={businessSearch} target="_blank" rel="noreferrer"
+            aria-label="Search Eco Genset Solution on Google Maps"><Search size={18} aria-hidden="true" /><span>Eco Genset Solution</span><ArrowUpRight size={16} aria-hidden="true" /></a></dd></div>}
         </dl>
       </aside>
       <section className="contact-form-panel genset-contact-form" aria-labelledby="genset-enquiry-heading">
