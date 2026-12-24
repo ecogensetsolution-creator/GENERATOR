@@ -818,10 +818,20 @@
 }
 
 .genset-footer-brand .genset-footer-gst {
-    color: #d6f39c;
-    font-size: 12px;
-    font-weight: 750;
-    letter-spacing: .02em;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 9px 13px;
+  border: 1px solid #d6f39c;
+  border-radius: 8px;
+  background: #d6f39c;
+  color: #102c25;
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.25;
 }
 
 .genset-footer h2 {
