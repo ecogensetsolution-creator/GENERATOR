@@ -37,9 +37,9 @@ export default function Header({ isGenset = false, layout, menu }) {
     <nav className="main-nav" aria-label="Main navigation">
       {renderLinks()}
     </nav>
-    <div className="header-actions">{isGenset && <span className="header-gst" title="Goods and Services Tax registration number">GSTIN: {layout.gst}</span>}<Link to={isGenset ? '/generator-quote' : '/contact'} onClick={() => setOpen(false)} className="button header-cta">{isGenset ? layout.quote : 'Contact Us'} <span className="contact-dot" /></Link>
+    <div className="header-actions"><Link to={isGenset ? '/generator-quote' : '/contact'} onClick={() => setOpen(false)} className="button header-cta">{isGenset ? layout.quote : 'Contact Us'} <span className="contact-dot" /></Link>
       <button className="menu-trigger" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={23}/> : <Menu size={24}/>}</button>
     </div>
-    {open && <nav className="header-menu" aria-label="More pages">{isGenset && <div className="header-menu-gst">GSTIN: {layout.gst}</div>}{renderLinks(true)}</nav>}
+    {open && <nav className="header-menu" aria-label="More pages">{renderLinks(true)}</nav>}
   </div></header>;
 }

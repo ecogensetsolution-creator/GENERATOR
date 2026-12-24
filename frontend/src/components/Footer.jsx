@@ -16,6 +16,7 @@ export default function Footer({ isGenset = false, layout, menu }) {
           <Link to="/" className="genset-footer-logo"><img className="genset-logo" src={layout.logoImage || layout.logo} alt={`${layout.copyright} home`} width="150" height="62" /></Link>
           <p>{layout.description}</p>
           <p>{layout.location}</p>
+          <p className="genset-footer-gst">GSTIN: {layout.gst}</p>
         </div>
         <nav aria-labelledby="genset-footer-navigation">
           <h2 id="genset-footer-navigation">{layout.navigation}</h2>
