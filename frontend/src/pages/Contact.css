@@ -319,6 +319,27 @@
     letter-spacing: -.025em;
 }
 
+.genset-location-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    margin: 0 0 18px;
+    padding: 0 13px;
+    border: 1px solid #c5d6ca;
+    border-radius: 999px;
+    background: #fff;
+    color: #173d2f;
+    box-shadow: 0 3px 10px #12392e0b;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.genset-location-search span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.genset-location-search svg:last-child { color: #245e39; }
+.genset-location-search:hover { border-color: #7fa990; background: #f8fcf8; }
+
 .genset-contact-details dl { margin: 0; }
 .genset-contact-details dl > div { padding: 16px 0; border-top: 1px solid #dbe3d9; }
 .genset-contact-details dt { display: flex; align-items: center; gap: 8px; font-weight: 700; }
